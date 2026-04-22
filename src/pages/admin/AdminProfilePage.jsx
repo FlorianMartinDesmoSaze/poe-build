@@ -91,9 +91,11 @@ export default function AdminProfilePage() {
       const data = await response.json();
 
       if (response.ok) {
-        setSuccess('Password changed successfully!');
+        setSuccess('Password changed successfully! Your account security has been updated.');
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setShowPasswordForm(false);
+        // Auto-dismiss success message after 5 seconds
+        setTimeout(() => setSuccess(''), 5000);
       } else {
         console.error('Password change error response:', data);
         setError(data.error || 'Failed to change password');
@@ -135,10 +137,12 @@ export default function AdminProfilePage() {
       const data = await response.json();
 
       if (response.ok) {
-        setSuccess('Email changed successfully!');
+        setSuccess('Email changed successfully! Your profile has been updated.');
         setEmailData({ newEmail: '', currentPassword: '' });
         setShowEmailForm(false);
         fetchProfile(); // Refresh profile data
+        // Auto-dismiss success message after 5 seconds
+        setTimeout(() => setSuccess(''), 5000);
       } else {
         console.error('Email change error response:', data);
         setError(data.error || 'Failed to change email');
