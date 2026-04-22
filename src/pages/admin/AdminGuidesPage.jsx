@@ -50,7 +50,7 @@ export default function AdminGuidesPage() {
   const handleApprove = async (guideId) => {
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/guides/${guideId}/approve`, {
+      const response = await fetch(`/api/admin/guides/${guideId}?action=approve`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -70,7 +70,7 @@ export default function AdminGuidesPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/guides/${guideId}/reject`, {
+      const response = await fetch(`/api/admin/guides/${guideId}?action=reject`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -90,8 +90,8 @@ export default function AdminGuidesPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/guides/${guideId}`, {
-        method: 'DELETE',
+      const response = await fetch(`/api/admin/guides/${guideId}?action=delete`, {
+        method: 'POST',
         credentials: 'include'
       });
       

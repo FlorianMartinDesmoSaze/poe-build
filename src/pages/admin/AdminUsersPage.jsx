@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/ban`, {
+      const response = await fetch(`/api/admin/users/${userId}?action=ban`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/unban`, {
+      const response = await fetch(`/api/admin/users/${userId}?action=unban`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -98,7 +98,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/suspend`, {
+      const response = await fetch(`/api/admin/users/${userId}?action=suspend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -121,7 +121,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/unsuspend`, {
+      const response = await fetch(`/api/admin/users/${userId}?action=unsuspend`, {
         method: 'POST',
         credentials: 'include'
       });
