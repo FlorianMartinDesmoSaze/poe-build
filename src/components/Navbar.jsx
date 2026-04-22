@@ -179,18 +179,7 @@ export default function Navbar() {
                         }}
                         title={build.name}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <span style={{ 
-                            color: 'var(--accent-violet)', 
-                            fontSize: '0.75rem',
-                            fontWeight: 600,
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.5px'
-                          }}>
-                            {build.class}
-                          </span>
-                          <span>{build.name}</span>
-                        </div>
+                        {build.name}
                       </Link>
                     ))
                   )}
