@@ -728,6 +728,13 @@ async function handleChangeEmail(req, res) {
         return res.status(500).json({ error: 'Failed to update email' });
       }
 
+      // Get current email for audit log
+      const { data: currentAdmin } = await supabase
+        .from('admin_users')
+        .select('email')
+        .eq('id', req.admin.id)
+        .single();
+
       // Log the action
       await supabase
         .from('audit_logs')
@@ -736,7 +743,7 @@ async function handleChangeEmail(req, res) {
           action: 'change_email',
           resource_type: 'admin_user',
           resource_id: req.admin.id,
-          old_values: { email: req.admin.email },
+          old_values: { email: currentAdmin?.email },
           new_values: { email: newEmail.toLowerCase() },
           ip_address: req.headers['x-forwarded-for'] || req.connection.remoteAddress
         });
