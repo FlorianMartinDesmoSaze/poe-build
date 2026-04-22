@@ -79,6 +79,10 @@ export default async function handler(req, res) {
       return handleUsers(req, res);
     case 'user-action':
       return handleUserAction(req, res);
+    case 'profile':
+      return handleProfile(req, res);
+    case 'change-password':
+      return handleChangePassword(req, res);
     default:
       res.status(400).json({ error: 'Invalid action' });
   }
@@ -551,6 +555,109 @@ async function handleUserAction(req, res) {
     } catch (error) {
       console.error('User action error:', error);
       res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+}
+
+async function handleProfile(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  return withAuth(req, res, async () => {
+    try {
+      const { data: adminData, error } = await supabase
+        .from('admin_users')
+        .select('id, email, role, created_at, last_login, is_active')
+        .eq('id', req.admin.id)
+        .single();
+
+      if (error || !adminData) {
+        return res.status(404).json({ error: 'Admin profile not found' });
+      }
+
+      res.status(200).json({
+        success: true,
+        profile: adminData
+      });
+
+    } catch (error) {
+      console.error('Profile fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch profile' });
+    }
+  });
+}
+
+async function handleChangePassword(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  return withAuth(req, res, async () => {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Current password and new password are required' });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters long' });
+    }
+
+    try {
+      // Get current admin user with password
+      const { data: adminData, error } = await supabase
+        .from('admin_users')
+        .select('password_hash')
+        .eq('id', req.admin.id)
+        .single();
+
+      if (error || !adminData) {
+        return res.status(404).json({ error: 'Admin user not found' });
+      }
+
+      // Verify current password
+      const isValidPassword = await bcrypt.compare(currentPassword, adminData.password_hash);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: 'Current password is incorrect' });
+      }
+
+      // Hash new password
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+      // Update password
+      const { error: updateError } = await supabase
+        .from('admin_users')
+        .update({ 
+          password_hash: newPasswordHash,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', req.admin.id);
+
+      if (updateError) {
+        return res.status(500).json({ error: 'Failed to update password' });
+      }
+
+      // Log the action
+      await supabase
+        .from('audit_logs')
+        .insert({
+          admin_id: req.admin.id,
+          action: 'change_password',
+          resource_type: 'admin_user',
+          resource_id: req.admin.id,
+          ip_address: req.headers['x-forwarded-for'] || req.connection.remoteAddress,
+          new_values: { password_changed: true }
+        });
+
+      res.status(200).json({ 
+        success: true, 
+        message: 'Password changed successfully' 
+      });
+
+    } catch (error) {
+      console.error('Password change error:', error);
+      res.status(500).json({ error: 'Failed to change password' });
     }
   });
 }

@@ -118,34 +118,25 @@ export default function AdminDashboardPage() {
           </span>
         </div>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <span style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>
-            {admin?.email}
-          </span>
-          <button
-            onClick={handleLogout}
-            style={{
-              background: 'rgba(255, 0, 0, 0.1)',
-              border: '1px solid rgba(255, 0, 0, 0.3)',
-              color: '#FF6B6B',
-              padding: '0.5rem 1rem',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontFamily: 'var(--font-main)',
-              fontSize: '0.9rem',
-              transition: 'all 0.3s ease'
-            }}
-            onMouseOver={(e) => {
-              e.target.style.background = 'rgba(255, 0, 0, 0.2)';
-              e.target.style.borderColor = 'rgba(255, 0, 0, 0.5)';
-            }}
-            onMouseOut={(e) => {
-              e.target.style.background = 'rgba(255, 0, 0, 0.1)';
-              e.target.style.borderColor = 'rgba(255, 0, 0, 0.3)';
-            }}
-          >
-            Logout
-          </button>
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
+            <p className="text-gray-300 mt-2">Manage your PoE builds platform</p>
+          </div>
+          <div className="flex gap-4">
+            <button
+              onClick={() => navigate('/admin/profile')}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+            >
+              Profile
+            </button>
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            >
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
