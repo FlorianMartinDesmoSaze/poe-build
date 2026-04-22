@@ -1,0 +1,86 @@
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('YOUR_')) {
+  console.warn('Supabase credentials not found. Persistent storage will not work until you update .env.local');
+}
+
+export const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseAnonKey || 'placeholder');
+
+export const saveBuildGuide = async (buildData) => {
+  try {
+    const { data, error } = await supabase
+      .from('build_guides')
+      .upsert({
+        id: buildData.id,
+        name: buildData.name,
+        class: buildData.class,
+        level: buildData.level,
+        stats: buildData.stats,
+        items: buildData.items,
+        skill_groups: buildData.skillGroups,
+        overview: buildData.overview,
+        tips: buildData.tips,
+        pros: buildData.pros,
+        cons: buildData.cons,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error saving build guide:', error);
+    return { data: null, error };
+  }
+};
+
+export const getBuildGuide = async (id) => {
+  try {
+    const { data, error } = await supabase
+      .from('build_guides')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error fetching build guide:', error);
+    return { data: null, error };
+  }
+};
+
+export const deleteBuildGuide = async (id) => {
+  try {
+    const { data, error } = await supabase
+      .from('build_guides')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error deleting build guide:', error);
+    return { data: null, error };
+  }
+};
+
+export const updateBuildGuide = async (id, updates) => {
+  try {
+    const { data, error } = await supabase
+      .from('build_guides')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id);
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error updating build guide:', error);
+    return { data: null, error };
+  }
+};
