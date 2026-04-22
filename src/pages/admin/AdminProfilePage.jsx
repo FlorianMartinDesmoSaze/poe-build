@@ -5,12 +5,18 @@ export default function AdminProfilePage() {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [showEmailForm, setShowEmailForm] = useState(false);
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
+  const [emailData, setEmailData] = useState({
+    newEmail: '',
+    currentPassword: ''
+  });
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const navigate = useNavigate();
@@ -99,6 +105,50 @@ export default function AdminProfilePage() {
     }
   };
 
+  const handleEmailChange = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailData.newEmail)) {
+      setError('Invalid email format');
+      return;
+    }
+
+    setEmailLoading(true);
+
+    try {
+      const response = await fetch('/api/admin?action=change-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          newEmail: emailData.newEmail,
+          currentPassword: emailData.currentPassword
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setSuccess('Email changed successfully!');
+        setEmailData({ newEmail: '', currentPassword: '' });
+        setShowEmailForm(false);
+        fetchProfile(); // Refresh profile data
+      } else {
+        setError(data.error || 'Failed to change email');
+      }
+    } catch (error) {
+      console.error('Email change error:', error);
+      setError('Failed to change email');
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await fetch('/api/admin?action=logout', {
@@ -121,149 +171,635 @@ export default function AdminProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="container mx-auto px-4 py-8">
+    <div style={{
+      minHeight: '100vh',
+      background: 'var(--bg-deep)',
+      fontFamily: 'var(--font-main)'
+    }}>
+      <div style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold text-white">Admin Profile</h1>
-          <div className="flex gap-4">
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '2rem'
+        }}>
+          <div>
+            <h1 style={{
+              color: 'var(--accent-violet)',
+              fontWeight: 600,
+              fontSize: '2rem',
+              marginBottom: '0.5rem'
+            }}>Admin Profile</h1>
+            <p style={{
+              color: 'var(--text-secondary)',
+              fontSize: '1rem'
+            }}>Manage your admin account settings</p>
+          </div>
+          <div style={{ display: 'flex', gap: '1rem' }}>
             <button
               onClick={() => navigate('/admin/dashboard')}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+              style={{
+                padding: '0.75rem 1.5rem',
+                background: 'rgba(139, 92, 246, 0.1)',
+                border: '1px solid rgba(139, 92, 246, 0.3)',
+                borderRadius: '0.5rem',
+                color: 'var(--accent-violet)',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseOver={(e) => {
+                e.target.style.background = 'rgba(139, 92, 246, 0.2)';
+                e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+              }}
+              onMouseOut={(e) => {
+                e.target.style.background = 'rgba(139, 92, 246, 0.1)';
+                e.target.style.borderColor = 'rgba(139, 92, 246, 0.3)';
+              }}
             >
               Dashboard
             </button>
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              style={{
+                padding: '0.75rem 1.5rem',
+                background: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                borderRadius: '0.5rem',
+                color: 'var(--accent-red)',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseOver={(e) => {
+                e.target.style.background = 'rgba(239, 68, 68, 0.2)';
+                e.target.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+              }}
+              onMouseOut={(e) => {
+                e.target.style.background = 'rgba(239, 68, 68, 0.1)';
+                e.target.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+              }}
             >
               Logout
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
+          gap: '2rem'
+        }}>
           {/* Profile Information */}
-          <div className="glass-panel rounded-xl p-6">
-            <h2 className="text-2xl font-semibold text-white mb-6">Profile Information</h2>
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            borderRadius: '1rem',
+            padding: '2rem'
+          }}>
+            <h2 style={{
+              color: 'var(--accent-cyan)',
+              fontWeight: 600,
+              fontSize: '1.5rem',
+              marginBottom: '1.5rem'
+            }}>Profile Information</h2>
             
             {admin ? (
-              <div className="space-y-4">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Email</label>
-                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 text-white">
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Email Address</label>
+                  <div style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '0.5rem',
+                    padding: '0.75rem 1rem',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.9rem'
+                  }}>
                     {admin.email}
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Role</label>
-                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 text-white capitalize">
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Role</label>
+                  <div style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '0.5rem',
+                    padding: '0.75rem 1rem',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.9rem',
+                    textTransform: 'capitalize'
+                  }}>
                     {admin.role.replace('_', ' ')}
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Account Status</label>
-                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3">
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
-                      admin.is_active ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'
-                    }`}>
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Account Status</label>
+                  <div style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '0.5rem',
+                    padding: '0.75rem 1rem'
+                  }}>
+                    <span style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.75rem',
+                      fontWeight: 500,
+                      background: admin.is_active ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                      color: admin.is_active ? 'var(--accent-green)' : 'var(--accent-red)'
+                    }}>
                       {admin.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Member Since</label>
-                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 text-white">
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Member Since</label>
+                  <div style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '0.5rem',
+                    padding: '0.75rem 1rem',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.9rem'
+                  }}>
                     {new Date(admin.created_at).toLocaleDateString()}
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Last Login</label>
-                  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 text-white">
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Last Login</label>
+                  <div style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '0.5rem',
+                    padding: '0.75rem 1rem',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.9rem'
+                  }}>
                     {admin.last_login ? new Date(admin.last_login).toLocaleString() : 'Never'}
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="text-white">Failed to load profile</div>
+              <div style={{ color: 'var(--text-primary)' }}>Failed to load profile</div>
             )}
           </div>
 
-          {/* Password Change */}
-          <div className="glass-panel rounded-xl p-6">
-            <h2 className="text-2xl font-semibold text-white mb-6">Change Password</h2>
+          {/* Email Change */}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            borderRadius: '1rem',
+            padding: '2rem'
+          }}>
+            <h2 style={{
+              color: 'var(--accent-cyan)',
+              fontWeight: 600,
+              fontSize: '1.5rem',
+              marginBottom: '1.5rem'
+            }}>Change Email</h2>
             
-            {!showPasswordForm ? (
+            {!showEmailForm ? (
               <div>
-                <p className="text-gray-300 mb-4">
-                  Change your admin account password for security.
+                <p style={{
+                  color: 'var(--text-secondary)',
+                  marginBottom: '1.5rem',
+                  lineHeight: '1.5'
+                }}>
+                  Update your admin account email address. You'll need to enter your current password to confirm this change.
                 </p>
                 <button
-                  onClick={() => setShowPasswordForm(true)}
-                  className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  onClick={() => setShowEmailForm(true)}
+                  style={{
+                    padding: '0.75rem 1.5rem',
+                    background: 'rgba(139, 92, 246, 0.1)',
+                    border: '1px solid rgba(139, 92, 246, 0.3)',
+                    borderRadius: '0.5rem',
+                    color: 'var(--accent-violet)',
+                    fontSize: '0.9rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseOver={(e) => {
+                    e.target.style.background = 'rgba(139, 92, 246, 0.2)';
+                    e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                  }}
+                  onMouseOut={(e) => {
+                    e.target.style.background = 'rgba(139, 92, 246, 0.1)';
+                    e.target.style.borderColor = 'rgba(139, 92, 246, 0.3)';
+                  }}
                 >
-                  Change Password
+                  Change Email
                 </button>
               </div>
             ) : (
-              <form onSubmit={handlePasswordChange} className="space-y-4">
+              <form onSubmit={handleEmailChange} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {error && (
-                  <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 text-red-300">
+                  <div style={{
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    borderRadius: '0.5rem',
+                    padding: '1rem',
+                    color: 'var(--accent-red)',
+                    fontSize: '0.875rem'
+                  }}>
                     {error}
                   </div>
                 )}
                 
                 {success && (
-                  <div className="bg-green-500/20 border border-green-500/50 rounded-lg p-4 text-green-300">
+                  <div style={{
+                    background: 'rgba(34, 197, 94, 0.1)',
+                    border: '1px solid rgba(34, 197, 94, 0.3)',
+                    borderRadius: '0.5rem',
+                    padding: '1rem',
+                    color: 'var(--accent-green)',
+                    fontSize: '0.875rem'
+                  }}>
                     {success}
                   </div>
                 )}
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Current Password</label>
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>New Email Address</label>
+                  <input
+                    type="email"
+                    value={emailData.newEmail}
+                    onChange={(e) => setEmailData({...emailData, newEmail: e.target.value})}
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '0.5rem',
+                      padding: '0.75rem 1rem',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
+                    placeholder="Enter new email address"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Current Password</label>
+                  <input
+                    type="password"
+                    value={emailData.currentPassword}
+                    onChange={(e) => setEmailData({...emailData, currentPassword: e.target.value})}
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '0.5rem',
+                      padding: '0.75rem 1rem',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
+                    placeholder="Enter current password"
+                    required
+                  />
+                </div>
+                
+                <div style={{ display: 'flex', gap: '1rem' }}>
+                  <button
+                    type="submit"
+                    disabled={emailLoading}
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'rgba(139, 92, 246, 0.1)',
+                      border: '1px solid rgba(139, 92, 246, 0.3)',
+                      borderRadius: '0.5rem',
+                      color: 'var(--accent-violet)',
+                      fontSize: '0.9rem',
+                      cursor: emailLoading ? 'not-allowed' : 'pointer',
+                      opacity: emailLoading ? 0.5 : 1,
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => {
+                      if (!emailLoading) {
+                        e.target.style.background = 'rgba(139, 92, 246, 0.2)';
+                        e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                      }
+                    }}
+                    onMouseOut={(e) => {
+                      if (!emailLoading) {
+                        e.target.style.background = 'rgba(139, 92, 246, 0.1)';
+                        e.target.style.borderColor = 'rgba(139, 92, 246, 0.3)';
+                      }
+                    }}
+                  >
+                    {emailLoading ? 'Updating...' : 'Update Email'}
+                  </button>
+                  
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEmailForm(false);
+                      setEmailData({ newEmail: '', currentPassword: '' });
+                      setError('');
+                      setSuccess('');
+                    }}
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'rgba(107, 114, 128, 0.1)',
+                      border: '1px solid rgba(107, 114, 128, 0.3)',
+                      borderRadius: '0.5rem',
+                      color: 'var(--text-secondary)',
+                      fontSize: '0.9rem',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => {
+                      e.target.style.background = 'rgba(107, 114, 128, 0.2)';
+                      e.target.style.borderColor = 'rgba(107, 114, 128, 0.5)';
+                    }}
+                    onMouseOut={(e) => {
+                      e.target.style.background = 'rgba(107, 114, 128, 0.1)';
+                      e.target.style.borderColor = 'rgba(107, 114, 128, 0.3)';
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Password Change */}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            borderRadius: '1rem',
+            padding: '2rem'
+          }}>
+            <h2 style={{
+              color: 'var(--accent-cyan)',
+              fontWeight: 600,
+              fontSize: '1.5rem',
+              marginBottom: '1.5rem'
+            }}>Change Password</h2>
+            
+            {!showPasswordForm ? (
+              <div>
+                <p style={{
+                  color: 'var(--text-secondary)',
+                  marginBottom: '1.5rem',
+                  lineHeight: '1.5'
+                }}>
+                  Update your admin account password for better security. Password must be at least 8 characters long.
+                </p>
+                <button
+                  onClick={() => setShowPasswordForm(true)}
+                  style={{
+                    padding: '0.75rem 1.5rem',
+                    background: 'rgba(139, 92, 246, 0.1)',
+                    border: '1px solid rgba(139, 92, 246, 0.3)',
+                    borderRadius: '0.5rem',
+                    color: 'var(--accent-violet)',
+                    fontSize: '0.9rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onMouseOver={(e) => {
+                    e.target.style.background = 'rgba(139, 92, 246, 0.2)';
+                    e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                  }}
+                  onMouseOut={(e) => {
+                    e.target.style.background = 'rgba(139, 92, 246, 0.1)';
+                    e.target.style.borderColor = 'rgba(139, 92, 246, 0.3)';
+                  }}
+                >
+                  Change Password
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handlePasswordChange} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                {error && (
+                  <div style={{
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    borderRadius: '0.5rem',
+                    padding: '1rem',
+                    color: 'var(--accent-red)',
+                    fontSize: '0.875rem'
+                  }}>
+                    {error}
+                  </div>
+                )}
+                
+                {success && (
+                  <div style={{
+                    background: 'rgba(34, 197, 94, 0.1)',
+                    border: '1px solid rgba(34, 197, 94, 0.3)',
+                    borderRadius: '0.5rem',
+                    padding: '1rem',
+                    color: 'var(--accent-green)',
+                    fontSize: '0.875rem'
+                  }}>
+                    {success}
+                  </div>
+                )}
+                
+                <div>
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Current Password</label>
                   <input
                     type="password"
                     value={passwordData.currentPassword}
                     onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
-                    className="w-full bg-white/10 backdrop-blur-sm border border-purple-500/30 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-purple-400"
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '0.5rem',
+                      padding: '0.75rem 1rem',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
                     placeholder="Enter current password"
                     required
                   />
                 </div>
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">New Password</label>
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>New Password</label>
                   <input
                     type="password"
                     value={passwordData.newPassword}
                     onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
-                    className="w-full bg-white/10 backdrop-blur-sm border border-purple-500/30 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-purple-400"
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '0.5rem',
+                      padding: '0.75rem 1rem',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
                     placeholder="Enter new password (min 8 characters)"
                     required
                   />
                 </div>
                 
                 <div>
-                  <label className="block text-purple-300 text-sm font-medium mb-2">Confirm New Password</label>
+                  <label style={{
+                    display: 'block',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    marginBottom: '0.5rem'
+                  }}>Confirm New Password</label>
                   <input
                     type="password"
                     value={passwordData.confirmPassword}
                     onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
-                    className="w-full bg-white/10 backdrop-blur-sm border border-purple-500/30 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-purple-400"
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '0.5rem',
+                      padding: '0.75rem 1rem',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    }}
                     placeholder="Confirm new password"
                     required
                   />
                 </div>
                 
-                <div className="flex gap-4">
+                <div style={{ display: 'flex', gap: '1rem' }}>
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'rgba(139, 92, 246, 0.1)',
+                      border: '1px solid rgba(139, 92, 246, 0.3)',
+                      borderRadius: '0.5rem',
+                      color: 'var(--accent-violet)',
+                      fontSize: '0.9rem',
+                      cursor: passwordLoading ? 'not-allowed' : 'pointer',
+                      opacity: passwordLoading ? 0.5 : 1,
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => {
+                      if (!passwordLoading) {
+                        e.target.style.background = 'rgba(139, 92, 246, 0.2)';
+                        e.target.style.borderColor = 'rgba(139, 92, 246, 0.5)';
+                      }
+                    }}
+                    onMouseOut={(e) => {
+                      if (!passwordLoading) {
+                        e.target.style.background = 'rgba(139, 92, 246, 0.1)';
+                        e.target.style.borderColor = 'rgba(139, 92, 246, 0.3)';
+                      }
+                    }}
                   >
                     {passwordLoading ? 'Changing...' : 'Change Password'}
                   </button>
@@ -276,7 +812,24 @@ export default function AdminProfilePage() {
                       setError('');
                       setSuccess('');
                     }}
-                    className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'rgba(107, 114, 128, 0.1)',
+                      border: '1px solid rgba(107, 114, 128, 0.3)',
+                      borderRadius: '0.5rem',
+                      color: 'var(--text-secondary)',
+                      fontSize: '0.9rem',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => {
+                      e.target.style.background = 'rgba(107, 114, 128, 0.2)';
+                      e.target.style.borderColor = 'rgba(107, 114, 128, 0.5)';
+                    }}
+                    onMouseOut={(e) => {
+                      e.target.style.background = 'rgba(107, 114, 128, 0.1)';
+                      e.target.style.borderColor = 'rgba(107, 114, 128, 0.3)';
+                    }}
                   >
                     Cancel
                   </button>

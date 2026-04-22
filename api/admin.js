@@ -83,6 +83,8 @@ export default async function handler(req, res) {
       return handleProfile(req, res);
     case 'change-password':
       return handleChangePassword(req, res);
+    case 'change-email':
+      return handleChangeEmail(req, res);
     default:
       res.status(400).json({ error: 'Invalid action' });
   }
@@ -658,6 +660,96 @@ async function handleChangePassword(req, res) {
     } catch (error) {
       console.error('Password change error:', error);
       res.status(500).json({ error: 'Failed to change password' });
+    }
+  });
+}
+
+async function handleChangeEmail(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  return withAuth(req, res, async () => {
+    const { newEmail, currentPassword } = req.body;
+
+    if (!newEmail || !currentPassword) {
+      return res.status(400).json({ error: 'New email and current password are required' });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(newEmail)) {
+      return res.status(400).json({ error: 'Invalid email format' });
+    }
+
+    try {
+      // Check if email already exists
+      const { data: existingUser, error: checkError } = await supabase
+        .from('admin_users')
+        .select('id')
+        .eq('email', newEmail.toLowerCase())
+        .single();
+
+      if (checkError && checkError.code !== 'PGRST116') {
+        return res.status(500).json({ error: 'Database error checking email' });
+      }
+
+      if (existingUser) {
+        return res.status(400).json({ error: 'Email already in use' });
+      }
+
+      // Get current admin user with password
+      const { data: adminData, error } = await supabase
+        .from('admin_users')
+        .select('password_hash')
+        .eq('id', req.admin.id)
+        .single();
+
+      if (error || !adminData) {
+        return res.status(404).json({ error: 'Admin user not found' });
+      }
+
+      // Verify current password
+      const isValidPassword = await bcrypt.compare(currentPassword, adminData.password_hash);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: 'Current password is incorrect' });
+      }
+
+      // Update email
+      const { error: updateError } = await supabase
+        .from('admin_users')
+        .update({ 
+          email: newEmail.toLowerCase(),
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', req.admin.id);
+
+      if (updateError) {
+        return res.status(500).json({ error: 'Failed to update email' });
+      }
+
+      // Log the action
+      await supabase
+        .from('audit_logs')
+        .insert({
+          admin_id: req.admin.id,
+          action: 'change_email',
+          resource_type: 'admin_user',
+          resource_id: req.admin.id,
+          old_values: { email: req.admin.email },
+          new_values: { email: newEmail.toLowerCase() },
+          ip_address: req.headers['x-forwarded-for'] || req.connection.remoteAddress
+        });
+
+      res.status(200).json({ 
+        success: true, 
+        message: 'Email changed successfully',
+        newEmail: newEmail.toLowerCase()
+      });
+
+    } catch (error) {
+      console.error('Email change error:', error);
+      res.status(500).json({ error: 'Failed to change email' });
     }
   });
 }
