@@ -1,8 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { applyRateLimit } from './middleware/rate-limit';
-import { applySecurity } from './middleware/security';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -52,11 +50,13 @@ function withAuth(req, res, callback) {
 }
 
 export default async function handler(req, res) {
-  // Apply security middleware
-  const securityResult = applySecurity(req, res);
-  if (securityResult) {
-    return;
-  }
+  // Set security headers
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
 
   const { action } = req.query;
 
@@ -87,11 +87,6 @@ export default async function handler(req, res) {
 async function handleLogin(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const rateLimitResult = applyRateLimit('auth')(req, res);
-  if (rateLimitResult) {
-    return;
   }
 
   const { email, password } = req.body;
