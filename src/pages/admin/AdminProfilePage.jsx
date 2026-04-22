@@ -95,6 +95,7 @@ export default function AdminProfilePage() {
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setShowPasswordForm(false);
       } else {
+        console.error('Password change error response:', data);
         setError(data.error || 'Failed to change password');
       }
     } catch (error) {
@@ -139,6 +140,7 @@ export default function AdminProfilePage() {
         setShowEmailForm(false);
         fetchProfile(); // Refresh profile data
       } else {
+        console.error('Email change error response:', data);
         setError(data.error || 'Failed to change email');
       }
     } catch (error) {
