@@ -84,3 +84,20 @@ export const updateBuildGuide = async (id, updates) => {
     return { data: null, error };
   }
 };
+
+export const getLatestBuildGuides = async (limit = 5) => {
+  try {
+    const { data, error } = await supabase
+      .from('build_guides')
+      .select('id, name, class, created_at')
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) throw error;
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error fetching latest build guides:', error);
+    return { data: [], error };
+  }
+};
