@@ -76,7 +76,7 @@ export default function AdminProfilePage() {
     setPasswordLoading(true);
 
     try {
-      const response = await fetch('/api/admin?action=change-password', {
+      const response = await fetch('/api/change-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -119,7 +119,7 @@ export default function AdminProfilePage() {
     setEmailLoading(true);
 
     try {
-      const response = await fetch('/api/admin?action=change-email', {
+      const response = await fetch('/api/change-email', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
