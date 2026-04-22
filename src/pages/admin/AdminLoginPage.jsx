@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch('/api/admin/verify-auth', {
+        const response = await fetch('/api/admin?action=verify-auth', {
           credentials: 'include'
         });
         if (response.ok) {
@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/admin-login', {
+      const response = await fetch('/api/admin?action=login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

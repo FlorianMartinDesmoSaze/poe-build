@@ -16,7 +16,7 @@ export default function AdminGuidesPage() {
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/admin/verify-auth', {
+      const response = await fetch('/api/admin?action=verify-auth', {
         credentials: 'include'
       });
       
@@ -32,7 +32,7 @@ export default function AdminGuidesPage() {
   const fetchGuides = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/admin/guides?filter=${filter}`, {
+      const response = await fetch(`/api/admin?action=guides&filter=${filter}`, {
         credentials: 'include'
       });
       
@@ -50,7 +50,7 @@ export default function AdminGuidesPage() {
   const handleApprove = async (guideId) => {
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/guides/${guideId}?action=approve`, {
+      const response = await fetch(`/api/admin?action=guide-action&id=${guideId}&action=approve`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -70,7 +70,7 @@ export default function AdminGuidesPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/guides/${guideId}?action=reject`, {
+      const response = await fetch(`/api/admin?action=guide-action&id=${guideId}&action=reject`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -90,7 +90,7 @@ export default function AdminGuidesPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/guides/${guideId}?action=delete`, {
+      const response = await fetch(`/api/admin?action=guide-action&id=${guideId}&action=delete`, {
         method: 'POST',
         credentials: 'include'
       });

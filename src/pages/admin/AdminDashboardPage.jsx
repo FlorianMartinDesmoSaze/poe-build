@@ -19,7 +19,7 @@ export default function AdminDashboardPage() {
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/admin/verify-auth', {
+      const response = await fetch('/api/admin?action=verify-auth', {
         credentials: 'include'
       });
       
@@ -37,7 +37,7 @@ export default function AdminDashboardPage() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch('/api/admin/stats', {
+      const response = await fetch('/api/admin?action=stats', {
         credentials: 'include'
       });
       
