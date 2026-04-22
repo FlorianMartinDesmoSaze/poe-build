@@ -84,8 +84,7 @@ export default async function handler(req, res) {
     const { error: updateError } = await supabase
       .from('admin_users')
       .update({ 
-        email: newEmail.toLowerCase(),
-        updated_at: new Date().toISOString()
+        email: newEmail.toLowerCase()
       })
       .eq('id', decoded.id);
 
