@@ -1,6 +1,6 @@
 export const BUILD_TAGS = {
   // Damage Types
-  damage: {
+  'Damage Types': {
     fire: { label: 'Fire', color: '#FF6B6B', icon: '🔥' },
     cold: { label: 'Cold', color: '#6B9FFF', icon: '❄️' },
     lightning: { label: 'Lightning', color: '#FFD93D', icon: '⚡' },
@@ -11,7 +11,7 @@ export const BUILD_TAGS = {
   },
 
   // Attack/Spell Types
-  type: {
+  'Attack/Spell Types': {
     attack: { label: 'Attack', color: '#E67E22', icon: '🗡️' },
     spell: { label: 'Spell', color: '#3498DB', icon: '📖' },
     melee: { label: 'Melee', color: '#C0392B', icon: '⚔️' },
@@ -24,7 +24,7 @@ export const BUILD_TAGS = {
   },
 
   // Damage Mechanics
-  mechanics: {
+  'Damage Mechanics': {
     bleed: { label: 'Bleed', color: '#C0392B', icon: '🩸' },
     poison: { label: 'Poison', color: '#27AE60', icon: '☠️' },
     ignite: { label: 'Ignite', color: '#E67E22', icon: '🔥' },
@@ -35,7 +35,7 @@ export const BUILD_TAGS = {
   },
 
   // Defense Types
-  defense: {
+  'Defense Types': {
     life: { label: 'Life', color: '#E74C3C', icon: '❤️' },
     CI: { label: 'CI', color: '#3498DB', icon: '🧊' },
     MoM: { label: 'MoM', color: '#3498DB', icon: '🧠' },
@@ -46,22 +46,8 @@ export const BUILD_TAGS = {
     'spell-block': { label: 'Spell Block', color: '#9B59B6', icon: '🔮' }
   },
 
-  // Build Archetypes
-  archetype: {
-    cyclone: { label: 'Cyclone', color: '#E74C3C', icon: '🌪️' },
-    'righteous-fire': { label: 'Righteous Fire', color: '#E67E22', icon: '🔥' },
-    boneshatter: { label: 'Boneshatter', color: '#95A5A6', icon: '💀' },
-    spark: { label: 'Spark', color: '#3498DB', icon: '⚡' },
-    'ball-lightning': { label: 'Ball Lightning', color: '#F39C12', icon: '⚡' },
-    'ice-shot': { label: 'Ice Shot', color: '#6B9FFF', icon: '🏹' },
-    'tornado-shot': { label: 'Tornado Shot', color: '#27AE60', icon: '🌪️' },
-    summoner: { label: 'Summoner', color: '#8E44AD', icon: '👾' },
-    totem: { label: 'Totem', color: '#16A085', icon: '🗿' },
-    trapper: { label: 'Trapper', color: '#D35400', icon: '🕳️' }
-  },
-
   // Difficulty/Cost
-  difficulty: {
+  'Difficulty/Cost': {
     'league-starter': { label: 'League Starter', color: '#27AE60', icon: '🚀' },
     beginner: { label: 'Beginner', color: '#2ECC71', icon: '🌱' },
     intermediate: { label: 'Intermediate', color: '#F39C12', icon: '📈' },
@@ -73,7 +59,7 @@ export const BUILD_TAGS = {
   },
 
   // Content Types
-  content: {
+  'Content Types': {
     mapping: { label: 'Mapping', color: '#3498DB', icon: '🗺️' },
     bossing: { label: 'Bossing', color: '#E74C3C', icon: '👹' },
     delve: { label: 'Delve', color: '#95A5A6', icon: '⛏️' },
@@ -82,16 +68,6 @@ export const BUILD_TAGS = {
     ritual: { label: 'Ritual', color: '#9B59B6', icon: '🎭' },
     pvp: { label: 'PvP', color: '#E74C3C', icon: '⚔️' },
     'speed-farm': { label: 'Speed Farm', color: '#F39C12', icon: '⚡' }
-  },
-
-  // Unique Mechanics
-  special: {
-    ascendance: { label: 'Ascendance', color: '#E74C3C', icon: '🌟' },
-    'low-life': { label: 'Low Life', color: '#E74C3C', icon: '❤️' },
-    zerphi: { label: 'Zerphi', color: '#3498DB', icon: '🧪' },
-    indigon: { label: 'Indigon', color: '#9B59B6', icon: '🔮' },
-    'corrupted-blood': { label: 'Corrupted Blood', color: '#C0392B', icon: '🩸' },
-    'phys-to-lightning': { label: 'Phys to Lightning', color: '#F39C12', icon: '⚡' }
   }
 };
 

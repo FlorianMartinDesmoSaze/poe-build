@@ -67,7 +67,17 @@ function TagSelector({ selectedTags, setSelectedTags }) {
     tag.label.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const displayTags = showAll ? filteredTags : filteredTags.slice(0, 12);
+  // Group tags by category
+  const groupedTags = Object.entries(BUILD_TAGS).map(([category, tags]) => {
+    const categoryTags = Object.entries(tags)
+      .filter(([key]) => filteredTags.some(tag => tag.id === key))
+      .map(([key, value]) => ({ id: key, ...value }));
+    
+    return {
+      category,
+      tags: categoryTags
+    };
+  }).filter(group => group.tags.length > 0);
 
   return (
     <div>
@@ -135,75 +145,72 @@ function TagSelector({ selectedTags, setSelectedTags }) {
         </div>
       )}
 
-      {/* Tag Grid */}
+      {/* Tag Categories */}
       <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', 
-        gap: '0.5rem',
-        maxHeight: '300px',
-        overflowY: 'auto'
+        maxHeight: '400px',
+        overflowY: 'auto',
+        paddingRight: '0.5rem'
       }}>
-        {displayTags.map(tag => (
-          <div
-            key={tag.id}
-            onClick={() => toggleTag(tag.id)}
-            style={{
-              background: selectedTags.includes(tag.id) 
-                ? tag.color 
-                : 'rgba(255,255,255,0.05)',
-              border: `1px solid ${selectedTags.includes(tag.id) ? tag.color : 'var(--glass-border)'}`,
-              borderRadius: '8px',
-              padding: '0.6rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              color: selectedTags.includes(tag.id) ? 'white' : 'var(--text-main)',
-              fontSize: '0.85rem',
-              fontWeight: 500,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem'
-            }}
-            onMouseOver={e => {
-              if (!selectedTags.includes(tag.id)) {
-                e.target.style.background = 'rgba(255,255,255,0.1)';
-                e.target.style.borderColor = tag.color;
-              }
-            }}
-            onMouseOut={e => {
-              if (!selectedTags.includes(tag.id)) {
-                e.target.style.background = 'rgba(255,255,255,0.05)';
-                e.target.style.borderColor = 'var(--glass-border)';
-              }
-            }}
-          >
-            <span>{tag.icon}</span>
-            {tag.label}
+        {groupedTags.map(({ category, tags }) => (
+          <div key={category} style={{ marginBottom: '1.5rem' }}>
+            <div style={{
+              fontSize: '0.9rem',
+              fontWeight: 600,
+              color: 'var(--accent-cyan)',
+              marginBottom: '0.75rem',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              borderBottom: '1px solid rgba(0, 240, 255, 0.2)',
+              paddingBottom: '0.5rem'
+            }}>
+              {category}
+            </div>
+            <div style={{ 
+              display: 'grid', 
+              gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', 
+              gap: '0.5rem'
+            }}>
+              {tags.map(tag => (
+                <div
+                  key={tag.id}
+                  onClick={() => toggleTag(tag.id)}
+                  style={{
+                    background: selectedTags.includes(tag.id) 
+                      ? tag.color 
+                      : 'rgba(255,255,255,0.05)',
+                    border: `1px solid ${selectedTags.includes(tag.id) ? tag.color : 'var(--glass-border)'}`,
+                    borderRadius: '8px',
+                    padding: '0.6rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    color: selectedTags.includes(tag.id) ? 'white' : 'var(--text-main)',
+                    fontSize: '0.85rem',
+                    fontWeight: 500,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.4rem'
+                  }}
+                  onMouseOver={e => {
+                    if (!selectedTags.includes(tag.id)) {
+                      e.target.style.background = 'rgba(255,255,255,0.1)';
+                      e.target.style.borderColor = tag.color;
+                    }
+                  }}
+                  onMouseOut={e => {
+                    if (!selectedTags.includes(tag.id)) {
+                      e.target.style.background = 'rgba(255,255,255,0.05)';
+                      e.target.style.borderColor = 'var(--glass-border)';
+                    }
+                  }}
+                >
+                  <span>{tag.icon}</span>
+                  {tag.label}
+                </div>
+              ))}
+            </div>
           </div>
         ))}
       </div>
-
-      {/* Show More/Less */}
-      {filteredTags.length > 12 && (
-        <button
-          onClick={() => setShowAll(!showAll)}
-          style={{
-            background: 'transparent',
-            border: '1px solid var(--accent-cyan)',
-            color: 'var(--accent-cyan)',
-            padding: '0.5rem 1rem',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontFamily: 'var(--font-main)',
-            fontSize: '0.85rem',
-            marginTop: '0.5rem',
-            transition: 'all 0.2s ease'
-          }}
-          onMouseOver={e => e.target.style.background = 'rgba(0,240,255,0.1)'}
-          onMouseOut={e => e.target.style.background = 'transparent'}
-        >
-          {showAll ? 'Show Less' : `Show ${filteredTags.length - 12} More`}
-        </button>
-      )}
     </div>
   );
 }
