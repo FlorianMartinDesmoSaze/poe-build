@@ -68,6 +68,42 @@ export const BUILD_TAGS = {
     ritual: { label: 'Ritual', color: '#9B59B6', icon: '🎭' },
     pvp: { label: 'PvP', color: '#E74C3C', icon: '⚔️' },
     'speed-farm': { label: 'Speed Farm', color: '#F39C12', icon: '⚡' }
+  },
+
+  // Ascendancies
+  Ascendancies: {
+    // Marauder
+    'juggernaut': { label: 'Juggernaut', color: '#C0392B', icon: '🛡️' },
+    'berserker': { label: 'Berserker', color: '#E74C3C', icon: '⚔️' },
+    'chieftain': { label: 'Chieftain', color: '#E67E22', icon: '🔥' },
+    
+    // Ranger
+    'deadeye': { label: 'Deadeye', color: '#27AE60', icon: '🏹' },
+    'raider': { label: 'Raider', color: '#16A085', icon: '⚡' },
+    'pathfinder': { label: 'Pathfinder', color: '#229954', icon: '🌿' },
+    
+    // Witch
+    'necromancer': { label: 'Necromancer', color: '#8E44AD', icon: '💀' },
+    'occultist': { label: 'Occultist', color: '#9B59B6', icon: '🔮' },
+    'elementalist': { label: 'Elementalist', color: '#3498DB', icon: '🌟' },
+    
+    // Duelist
+    'slayer': { label: 'Slayer', color: '#E74C3C', icon: '⚔️' },
+    'gladiator': { label: 'Gladiator', color: '#F39C12', icon: '🛡️' },
+    'champion': { label: 'Champion', color: '#3498DB', icon: '🛡️' },
+    
+    // Templar
+    'inquisitor': { label: 'Inquisitor', color: '#F39C12', icon: '✨' },
+    'guardian': { label: 'Guardian', color: '#3498DB', icon: '🛡️' },
+    'hierophant': { label: 'Hierophant', color: '#9B59B6', icon: '🔮' },
+    
+    // Shadow
+    'assassin': { label: 'Assassin', color: '#2C3E50', icon: '🗡️' },
+    'trickster': { label: 'Trickster', color: '#16A085', icon: '🌀' },
+    'saboteur': { label: 'Saboteur', color: '#7F8C8D', icon: '💣' },
+    
+    // Scion
+    'ascendant': { label: 'Ascendant', color: '#E74C3C', icon: '🌟' }
   }
 };
 

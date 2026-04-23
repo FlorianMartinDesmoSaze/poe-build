@@ -112,19 +112,20 @@ function TagSelector({ selectedTags, setSelectedTags }) {
       {selectedTags.length > 0 && (
         <div style={{ marginBottom: '1rem' }}>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginBottom: '0.5rem' }}>Selected:</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
             {selectedTags.map(tagId => {
               const tag = TAG_OPTIONS.find(t => t.id === tagId);
               return (
                 <div
                   key={tagId}
                   style={{
-                    background: tag.color,
-                    color: 'white',
-                    padding: '0.4rem 0.8rem',
-                    borderRadius: '20px',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
+                    padding: '0.2rem 0.6rem',
+                    background: `${tag.color}15`,
+                    border: `1px solid ${tag.color}40`,
+                    borderRadius: '50px',
+                    fontSize: '0.72rem',
+                    color: tag.color,
+                    fontWeight: 500,
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.3rem',
@@ -132,12 +133,18 @@ function TagSelector({ selectedTags, setSelectedTags }) {
                     transition: 'all 0.2s ease'
                   }}
                   onClick={() => toggleTag(tagId)}
-                  onMouseOver={e => e.target.style.opacity = '0.8'}
-                  onMouseOut={e => e.target.style.opacity = '1'}
+                  onMouseOver={e => {
+                    e.target.style.background = `${tag.color}25`;
+                    e.target.style.borderColor = `${tag.color}60`;
+                  }}
+                  onMouseOut={e => {
+                    e.target.style.background = `${tag.color}15`;
+                    e.target.style.borderColor = `${tag.color}40`;
+                  }}
                 >
                   <span>{tag.icon}</span>
                   {tag.label}
-                  <span style={{ marginLeft: '0.3rem' }}>×</span>
+                  <span style={{ marginLeft: '0.2rem', opacity: 0.7 }}>×</span>
                 </div>
               );
             })}
