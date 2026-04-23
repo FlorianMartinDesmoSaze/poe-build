@@ -145,9 +145,42 @@ export default function BuildGuidesPage() {
 
                   {guide.tags.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                      {guide.tags.slice(0, 4).map(tagId => {
-                        const tag = ALL_TAGS[tagId];
-                        if (!tag) return null;
+                      {guide.tags.slice(0, 4).map((tagData, index) => {
+                        // Handle both old string format and new array format
+                        let tagId, tag;
+                        
+                        if (typeof tagData === 'string') {
+                          // Old format: tag is a string like "fire" or "chaos"
+                          tagId = tagData.trim();
+                          tag = ALL_TAGS[tagId];
+                        } else if (typeof tagData === 'object' && tagData.id) {
+                          // New format: tag is an object with id, label, etc.
+                          tagId = tagData.id;
+                          tag = ALL_TAGS[tagId];
+                        } else {
+                          // Fallback: try to use as tagId directly
+                          tagId = tagData;
+                          tag = ALL_TAGS[tagId];
+                        }
+                        
+                        if (!tag) {
+                          // Fallback for unknown tags - use cyan styling
+                          return (
+                            <span 
+                              key={tagId || index} 
+                              style={{ 
+                                padding: '0.2rem 0.6rem', 
+                                background: 'rgba(0,240,255,0.06)', 
+                                border: '1px solid rgba(0,240,255,0.15)', 
+                                borderRadius: '50px', 
+                                fontSize: '0.72rem', 
+                                color: 'var(--accent-cyan)'
+                              }}
+                            >
+                              {typeof tagData === 'string' ? tagData : (tagData.label || tagData)}
+                            </span>
+                          );
+                        }
                         
                         return (
                           <span 
