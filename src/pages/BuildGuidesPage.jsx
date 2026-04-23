@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, deleteBuildGuide } from '../services/supabase';
+import { ALL_TAGS } from '../data/buildTags';
 
 export default function BuildGuidesPage() {
   const [guides, setGuides] = useState([]);
@@ -144,9 +145,30 @@ export default function BuildGuidesPage() {
 
                   {guide.tags.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                      {guide.tags.slice(0, 4).map(tag => (
-                        <span key={tag} style={{ padding: '0.2rem 0.6rem', background: 'rgba(0,240,255,0.06)', border: '1px solid rgba(0,240,255,0.15)', borderRadius: '50px', fontSize: '0.72rem', color: 'var(--accent-cyan)' }}>{tag}</span>
-                      ))}
+                      {guide.tags.slice(0, 4).map(tagId => {
+                        const tag = ALL_TAGS[tagId];
+                        if (!tag) return null;
+                        
+                        return (
+                          <span 
+                            key={tagId} 
+                            style={{ 
+                              padding: '0.2rem 0.6rem', 
+                              background: `${tag.color}15`, 
+                              border: `1px solid ${tag.color}40`, 
+                              borderRadius: '50px', 
+                              fontSize: '0.72rem', 
+                              color: tag.color,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.2rem'
+                            }}
+                          >
+                            <span>{tag.icon}</span>
+                            {tag.label}
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
 
