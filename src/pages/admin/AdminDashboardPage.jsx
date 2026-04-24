@@ -118,25 +118,51 @@ export default function AdminDashboardPage() {
           </span>
         </div>
         
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
-            <p className="text-gray-300 mt-2">Manage your PoE builds platform</p>
-          </div>
-          <div className="flex gap-4">
-            <button
-              onClick={() => navigate('/admin/profile')}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-            >
-              Profile
-            </button>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-            >
-              Logout
-            </button>
-          </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+          <button
+            onClick={() => navigate('/admin/profile')}
+            className="future-btn"
+            style={{
+              padding: '0.5rem 1.5rem',
+              fontSize: '0.9rem',
+              borderColor: 'var(--accent-violet)44',
+              background: 'var(--accent-violet)11'
+            }}
+            onMouseOver={(e) => {
+              e.target.style.borderColor = 'var(--accent-violet)88';
+              e.target.style.background = 'var(--accent-violet)22';
+              e.target.style.boxShadow = '0 10px 30px var(--accent-violet)30';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.borderColor = 'var(--accent-violet)44';
+              e.target.style.background = 'var(--accent-violet)11';
+              e.target.style.boxShadow = '';
+            }}
+          >
+            Profile
+          </button>
+          <button
+            onClick={handleLogout}
+            className="future-btn"
+            style={{
+              padding: '0.5rem 1.5rem',
+              fontSize: '0.9rem',
+              borderColor: '#FF6B6B44',
+              background: '#FF6B6B11'
+            }}
+            onMouseOver={(e) => {
+              e.target.style.borderColor = '#FF6B6B88';
+              e.target.style.background = '#FF6B6B22';
+              e.target.style.boxShadow = '0 10px 30px #FF6B6B30';
+            }}
+            onMouseOut={(e) => {
+              e.target.style.borderColor = '#FF6B6B44';
+              e.target.style.background = '#FF6B6B11';
+              e.target.style.boxShadow = '';
+            }}
+          >
+            Logout
+          </button>
         </div>
       </header>
 
