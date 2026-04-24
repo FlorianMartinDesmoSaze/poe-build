@@ -364,11 +364,16 @@ function AdminButton({ title, description, color, onClick }) {
       onMouseOver={(e) => {
         const element = e.currentTarget;
         if (color.startsWith('var(')) {
-          // Handle CSS variables
-          element.style.setProperty('--hover-color', color);
-          element.style.borderColor = color;
-          element.style.background = 'var(--hover-color)11';
-          element.style.boxShadow = '0 12px 40px var(--hover-color)15';
+          // Handle CSS variables with direct values
+          if (color === 'var(--accent-cyan)') {
+            element.style.borderColor = '#00F0FF';
+            element.style.background = 'rgba(0, 240, 255, 0.07)';
+            element.style.boxShadow = '0 12px 40px rgba(0, 240, 255, 0.08)';
+          } else if (color === 'var(--accent-violet)') {
+            element.style.borderColor = '#8A2BE2';
+            element.style.background = 'rgba(138, 43, 226, 0.07)';
+            element.style.boxShadow = '0 12px 40px rgba(138, 43, 226, 0.08)';
+          }
         } else {
           // Handle hex colors
           const r = parseInt(color.slice(1, 3), 16);
