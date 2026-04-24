@@ -134,19 +134,20 @@ export default function AdminDashboardPage() {
               border: '1px solid var(--glass-border)',
               borderRadius: '8px',
               cursor: 'pointer',
-              transition: 'all 0.3s ease'
+              transition: 'all 0.3s ease',
+              position: 'relative'
             }}
             onMouseOver={(e) => {
-              e.target.style.borderColor = 'var(--accent-violet)';
-              e.target.style.background = 'var(--accent-violet)11';
-              e.target.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)';
-              e.target.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.borderColor = 'var(--accent-violet)';
+              e.currentTarget.style.background = 'var(--accent-violet)11';
+              e.currentTarget.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)';
+              e.currentTarget.style.transform = 'translateY(-2px)';
             }}
             onMouseOut={(e) => {
-              e.target.style.borderColor = 'var(--glass-border)';
-              e.target.style.background = 'rgba(255, 255, 255, 0.05)';
-              e.target.style.boxShadow = '';
-              e.target.style.transform = 'translateY(0)';
+              e.currentTarget.style.borderColor = 'var(--glass-border)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+              e.currentTarget.style.boxShadow = '';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
             Profile
@@ -163,19 +164,20 @@ export default function AdminDashboardPage() {
               border: '1px solid var(--glass-border)',
               borderRadius: '8px',
               cursor: 'pointer',
-              transition: 'all 0.3s ease'
+              transition: 'all 0.3s ease',
+              position: 'relative'
             }}
             onMouseOver={(e) => {
-              e.target.style.borderColor = '#FF6B6B';
-              e.target.style.background = '#FF6B6B11';
-              e.target.style.boxShadow = '0 12px 40px rgba(255,107,107,0.15)';
-              e.target.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.borderColor = '#FF6B6B';
+              e.currentTarget.style.background = '#FF6B6B11';
+              e.currentTarget.style.boxShadow = '0 12px 40px rgba(255,107,107,0.15)';
+              e.currentTarget.style.transform = 'translateY(-2px)';
             }}
             onMouseOut={(e) => {
-              e.target.style.borderColor = 'var(--glass-border)';
-              e.target.style.background = 'rgba(255, 255, 255, 0.05)';
-              e.target.style.boxShadow = '';
-              e.target.style.transform = 'translateY(0)';
+              e.currentTarget.style.borderColor = 'var(--glass-border)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+              e.currentTarget.style.boxShadow = '';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
             Logout
