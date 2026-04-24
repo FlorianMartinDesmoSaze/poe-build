@@ -262,13 +262,15 @@ export default function BuildGuidesPage() {
                   </div>
                 </div>
               </Link>
-            })});
+              );
+            })}
           </div>
         )}
       </div>
     </main>
   );
 }
+
 
 function Stat({ label, value, color }) {
   return (
