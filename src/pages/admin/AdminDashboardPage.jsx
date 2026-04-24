@@ -92,10 +92,13 @@ export default function AdminDashboardPage() {
         border: '1px solid rgba(255, 255, 255, 0.1)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
-        padding: '1rem 2rem',
+        padding: '2rem 2rem',
+        marginTop: '1rem',
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems: 'center'
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '1rem'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <h1 style={{
@@ -121,44 +124,58 @@ export default function AdminDashboardPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
           <button
             onClick={() => navigate('/admin/profile')}
-            className="future-btn"
+            className="glass-panel"
             style={{
-              padding: '0.5rem 1.5rem',
+              padding: '0.75rem 1.5rem',
               fontSize: '0.9rem',
-              borderColor: 'var(--accent-violet)44',
-              background: 'var(--accent-violet)11'
+              fontWeight: 500,
+              color: 'var(--accent-violet)',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease'
             }}
             onMouseOver={(e) => {
-              e.target.style.borderColor = 'var(--accent-violet)88';
-              e.target.style.background = 'var(--accent-violet)22';
-              e.target.style.boxShadow = '0 10px 30px var(--accent-violet)30';
+              e.target.style.borderColor = 'var(--accent-violet)';
+              e.target.style.background = 'var(--accent-violet)11';
+              e.target.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)';
+              e.target.style.transform = 'translateY(-2px)';
             }}
             onMouseOut={(e) => {
-              e.target.style.borderColor = 'var(--accent-violet)44';
-              e.target.style.background = 'var(--accent-violet)11';
+              e.target.style.borderColor = 'var(--glass-border)';
+              e.target.style.background = 'rgba(255, 255, 255, 0.05)';
               e.target.style.boxShadow = '';
+              e.target.style.transform = 'translateY(0)';
             }}
           >
             Profile
           </button>
           <button
             onClick={handleLogout}
-            className="future-btn"
+            className="glass-panel"
             style={{
-              padding: '0.5rem 1.5rem',
+              padding: '0.75rem 1.5rem',
               fontSize: '0.9rem',
-              borderColor: '#FF6B6B44',
-              background: '#FF6B6B11'
+              fontWeight: 500,
+              color: '#FF6B6B',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease'
             }}
             onMouseOver={(e) => {
-              e.target.style.borderColor = '#FF6B6B88';
-              e.target.style.background = '#FF6B6B22';
-              e.target.style.boxShadow = '0 10px 30px #FF6B6B30';
+              e.target.style.borderColor = '#FF6B6B';
+              e.target.style.background = '#FF6B6B11';
+              e.target.style.boxShadow = '0 12px 40px rgba(255,107,107,0.15)';
+              e.target.style.transform = 'translateY(-2px)';
             }}
             onMouseOut={(e) => {
-              e.target.style.borderColor = '#FF6B6B44';
-              e.target.style.background = '#FF6B6B11';
+              e.target.style.borderColor = 'var(--glass-border)';
+              e.target.style.background = 'rgba(255, 255, 255, 0.05)';
               e.target.style.boxShadow = '';
+              e.target.style.transform = 'translateY(0)';
             }}
           >
             Logout
