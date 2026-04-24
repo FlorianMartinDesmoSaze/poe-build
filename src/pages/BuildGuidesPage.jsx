@@ -262,7 +262,7 @@ export default function BuildGuidesPage() {
                   </div>
                 </div>
               </Link>
-            ))}
+            })});
           </div>
         )}
       </div>
