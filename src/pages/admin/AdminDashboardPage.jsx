@@ -364,8 +364,8 @@ function AdminButton({ title, description, color, onClick }) {
       onMouseOver={(e) => {
         e.currentTarget.style.borderColor = color;
         e.currentTarget.style.background = color + '11';
-        e.currentTarget.style.boxShadow = `0 12px 40px ${color}30`;
-        e.currentTarget.style.transform = 'translateY(-4px)';
+        e.currentTarget.style.boxShadow = `0 12px 40px ${color}15`;
+        e.currentTarget.style.transform = 'translateY(-2px)';
       }}
       onMouseOut={(e) => {
         e.currentTarget.style.borderColor = 'var(--glass-border)';
