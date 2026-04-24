@@ -344,7 +344,7 @@ function AdminButton({ title, description, color, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="future-btn"
+      className="glass-panel"
       style={{
         width: '100%',
         textAlign: 'left',
@@ -352,18 +352,23 @@ function AdminButton({ title, description, color, onClick }) {
         display: 'flex',
         flexDirection: 'column',
         gap: '0.5rem',
-        borderColor: color + '44',
-        background: color + '11'
+        background: 'rgba(255, 255, 255, 0.05)',
+        border: '1px solid var(--glass-border)',
+        borderRadius: '8px',
+        cursor: 'pointer',
+        transition: 'all 0.3s ease'
       }}
       onMouseOver={(e) => {
-        e.target.style.borderColor = color + '88';
-        e.target.style.background = color + '22';
-        e.target.style.boxShadow = `0 10px 30px ${color}30`;
+        e.target.style.borderColor = color;
+        e.target.style.background = color + '11';
+        e.target.style.boxShadow = `0 12px 40px ${color}30`;
+        e.target.style.transform = 'translateY(-4px)';
       }}
       onMouseOut={(e) => {
-        e.target.style.borderColor = color + '44';
-        e.target.style.background = color + '11';
+        e.target.style.borderColor = 'var(--glass-border)';
+        e.target.style.background = 'rgba(255, 255, 255, 0.05)';
         e.target.style.boxShadow = '';
+        e.target.style.transform = 'translateY(0)';
       }}
     >
       <span style={{
