@@ -362,16 +362,30 @@ function AdminButton({ title, description, color, onClick }) {
         position: 'relative'
       }}
       onMouseOver={(e) => {
-        e.currentTarget.style.borderColor = color;
-        e.currentTarget.style.background = color + '11';
-        e.currentTarget.style.boxShadow = `0 12px 40px ${color}15`;
-        e.currentTarget.style.transform = 'translateY(-2px)';
+        const element = e.currentTarget;
+        if (color.startsWith('var(')) {
+          // Handle CSS variables
+          element.style.setProperty('--hover-color', color);
+          element.style.borderColor = color;
+          element.style.background = 'var(--hover-color)11';
+          element.style.boxShadow = '0 12px 40px var(--hover-color)15';
+        } else {
+          // Handle hex colors
+          const r = parseInt(color.slice(1, 3), 16);
+          const g = parseInt(color.slice(3, 5), 16);
+          const b = parseInt(color.slice(5, 7), 16);
+          element.style.borderColor = color;
+          element.style.background = `rgba(${r}, ${g}, ${b}, 0.07)`;
+          element.style.boxShadow = `0 12px 40px rgba(${r}, ${g}, ${b}, 0.08)`;
+        }
+        element.style.transform = 'translateY(-2px)';
       }}
       onMouseOut={(e) => {
-        e.currentTarget.style.borderColor = 'var(--glass-border)';
-        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-        e.currentTarget.style.boxShadow = '';
-        e.currentTarget.style.transform = 'translateY(0)';
+        const element = e.currentTarget;
+        element.style.borderColor = 'var(--glass-border)';
+        element.style.background = 'rgba(255, 255, 255, 0.05)';
+        element.style.boxShadow = '';
+        element.style.transform = 'translateY(0)';
       }}
     >
       <div style={{
