@@ -3,6 +3,44 @@ import { Link } from 'react-router-dom';
 import { supabase, deleteBuildGuide } from '../services/supabase';
 import { ALL_TAGS } from '../data/buildTags';
 
+// Color mapping for character ascendancies and classes
+const CHARACTER_COLORS = {
+  // Ascendancy classes
+  'Ascendant': '#FFD700',
+  'Chieftain': '#FF6B35',
+  'Gladiator': '#FF6B35',
+  'Guardian': '#FF6B35',
+  'Hierophant': '#FF6B35',
+  'Inquisitor': '#FF6B35',
+  'Necromancer': '#FF6B35',
+  'Occultist': '#FF6B35',
+  'Pathfinder': '#FF6B35',
+  'Saboteur': '#FF6B35',
+  'Slayer': '#FF6B35',
+  'Trickster': '#FF6B35',
+  
+  // Base classes
+  'Marauder': '#CC44CC',
+  'Ranger': '#6BB5FF',
+  'Witch': '#FF6B6B',
+  'Duelist': '#FFD700',
+  'Templar': '#00F0FF',
+  'Shadow': '#FFD700',
+  'Scion': '#FFD700'
+};
+
+function getCharacterColor(ascendancy, className) {
+  // First try ascendancy, then fall back to class
+  if (ascendancy && CHARACTER_COLORS[ascendancy]) {
+    return CHARACTER_COLORS[ascendancy];
+  }
+  if (className && CHARACTER_COLORS[className]) {
+    return CHARACTER_COLORS[className];
+  }
+  // Default color for leveling guides or unknown
+  return 'var(--accent-violet)';
+}
+
 export default function BuildGuidesPage() {
   const [guides, setGuides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,14 +145,20 @@ export default function BuildGuidesPage() {
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-            {guides.map(guide => (
+            {guides.map(guide => {
+              const characterColor = getCharacterColor(guide.buildData?.build?.ascendancy, guide.buildData?.build?.className);
+              return (
               <Link key={guide.id} to={`/build-guides/${guide.id}`} style={{ textDecoration: 'none' }}>
                 <div className="glass-panel" style={{ height: '100%', cursor: 'pointer', transition: 'all 0.3s ease' }}
-                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)'; e.currentTarget.style.borderColor = 'rgba(138,43,226,0.3)'; }}
+                  onMouseOver={e => { 
+                    e.currentTarget.style.transform = 'translateY(-4px)'; 
+                    e.currentTarget.style.boxShadow = `0 12px 40px ${characterColor}40`; 
+                    e.currentTarget.style.borderColor = `${characterColor}80`; 
+                  }}
                   onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = ''; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
                 >
                   {/* Top accent line */}
-                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: 'linear-gradient(90deg, transparent, var(--accent-violet), transparent)', opacity: 0.5 }} />
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, transparent, ${characterColor}, transparent)`, opacity: 0.5 }} />
 
                   <button 
                     onClick={(e) => handleDelete(e, guide.id)}
