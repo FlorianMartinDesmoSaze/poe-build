@@ -18,7 +18,7 @@ export default function AdminUsersPage() {
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/admin/verify-auth', {
+      const response = await fetch('/api/admin?action=verify-auth', {
         credentials: 'include'
       });
       
@@ -34,7 +34,7 @@ export default function AdminUsersPage() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/admin/users?filter=${filter}&search=${searchTerm}`, {
+      const response = await fetch(`/api/admin?action=users&filter=${filter}&search=${searchTerm}`, {
         credentials: 'include'
       });
       
@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/ban`, {
+      const response = await fetch(`/api/admin?action=user-action&id=${userId}&action=ban`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/unban`, {
+      const response = await fetch(`/api/admin?action=user-action&id=${userId}&action=unban`, {
         method: 'POST',
         credentials: 'include'
       });
@@ -98,7 +98,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/suspend`, {
+      const response = await fetch(`/api/admin?action=user-action&id=${userId}&action=suspend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -121,7 +121,7 @@ export default function AdminUsersPage() {
     
     setActionLoading(true);
     try {
-      const response = await fetch(`/api/admin/users/${userId}/unsuspend`, {
+      const response = await fetch(`/api/admin?action=user-action&id=${userId}&action=unsuspend`, {
         method: 'POST',
         credentials: 'include'
       });

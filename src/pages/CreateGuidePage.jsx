@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { parsePobLink } from '../services/pobParser';
 import { saveBuildGuide, getBuildGuide } from '../services/supabase';
+import { BUILD_TAGS, TAG_OPTIONS } from '../data/buildTags';
 
 const rarityColor = { normal: 'var(--text-main)', magic: '#88AAFF', rare: '#FFD700', unique: '#AF6025' };
 
@@ -50,6 +51,177 @@ function getGemColor(gem) {
   return 'var(--accent-cyan)';
 }
 
+function TagSelector({ selectedTags, setSelectedTags }) {
+  const [showAll, setShowAll] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const toggleTag = (tagId) => {
+    setSelectedTags(prev => 
+      prev.includes(tagId) 
+        ? prev.filter(id => id !== tagId)
+        : [...prev, tagId]
+    );
+  };
+
+  const filteredTags = TAG_OPTIONS.filter(tag => 
+    tag.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Group tags by category
+  const groupedTags = Object.entries(BUILD_TAGS).map(([category, tags]) => {
+    const categoryTags = Object.entries(tags)
+      .filter(([key]) => filteredTags.some(tag => tag.id === key))
+      .map(([key, value]) => ({ id: key, ...value }));
+    
+    return {
+      category,
+      tags: categoryTags
+    };
+  }).filter(group => group.tags.length > 0);
+
+  return (
+    <div>
+      <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>
+        Tags <span style={{ color: 'var(--text-dim)', fontSize: '0.7rem', marginLeft: '0.5rem' }}>(Select all that apply)</span>
+      </label>
+      
+      {/* Search */}
+      <input
+        type="text"
+        placeholder="Search tags..."
+        value={searchTerm}
+        onChange={e => setSearchTerm(e.target.value)}
+        style={{
+          width: '100%',
+          background: 'rgba(255,255,255,0.03)',
+          border: '1px solid var(--glass-border)',
+          borderRadius: '12px',
+          padding: '0.75rem 1rem',
+          color: 'var(--text-main)',
+          fontFamily: 'var(--font-main)',
+          fontSize: '0.9rem',
+          outline: 'none',
+          marginBottom: '1rem',
+          boxSizing: 'border-box'
+        }}
+        onFocus={e => e.target.style.borderColor = 'var(--accent-cyan)'}
+        onBlur={e => e.target.style.borderColor = 'var(--glass-border)'}
+      />
+
+      {/* Selected Tags */}
+      {selectedTags.length > 0 && (
+        <div style={{ marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginBottom: '0.5rem' }}>Selected:</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+            {selectedTags.map(tagId => {
+              const tag = TAG_OPTIONS.find(t => t.id === tagId);
+              return (
+                <div
+                  key={tagId}
+                  style={{
+                    padding: '0.2rem 0.6rem',
+                    background: `${tag.color}15`,
+                    border: `1px solid ${tag.color}40`,
+                    borderRadius: '50px',
+                    fontSize: '0.72rem',
+                    color: tag.color,
+                    fontWeight: 500,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onClick={() => toggleTag(tagId)}
+                  onMouseOver={e => {
+                    e.target.style.background = `${tag.color}25`;
+                    e.target.style.borderColor = `${tag.color}60`;
+                  }}
+                  onMouseOut={e => {
+                    e.target.style.background = `${tag.color}15`;
+                    e.target.style.borderColor = `${tag.color}40`;
+                  }}
+                >
+                  <span>{tag.icon}</span>
+                  {tag.label}
+                  <span style={{ marginLeft: '0.2rem', opacity: 0.7 }}>×</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Tag Categories */}
+      <div style={{ 
+        maxHeight: '400px',
+        overflowY: 'auto',
+        paddingRight: '0.5rem'
+      }}>
+        {groupedTags.map(({ category, tags }) => (
+          <div key={category} style={{ marginBottom: '1.5rem' }}>
+            <div style={{
+              fontSize: '0.9rem',
+              fontWeight: 600,
+              color: 'var(--accent-cyan)',
+              marginBottom: '0.75rem',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              borderBottom: '1px solid rgba(0, 240, 255, 0.2)',
+              paddingBottom: '0.5rem'
+            }}>
+              {category}
+            </div>
+            <div style={{ 
+              display: 'grid', 
+              gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', 
+              gap: '0.5rem'
+            }}>
+              {tags.map(tag => (
+                <div
+                  key={tag.id}
+                  onClick={() => toggleTag(tag.id)}
+                  style={{
+                    background: selectedTags.includes(tag.id) 
+                      ? tag.color 
+                      : 'rgba(255,255,255,0.05)',
+                    border: `1px solid ${selectedTags.includes(tag.id) ? tag.color : 'var(--glass-border)'}`,
+                    borderRadius: '8px',
+                    padding: '0.6rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    color: selectedTags.includes(tag.id) ? 'white' : 'var(--text-main)',
+                    fontSize: '0.85rem',
+                    fontWeight: 500,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.4rem'
+                  }}
+                  onMouseOver={e => {
+                    if (!selectedTags.includes(tag.id)) {
+                      e.target.style.background = 'rgba(255,255,255,0.1)';
+                      e.target.style.borderColor = tag.color;
+                    }
+                  }}
+                  onMouseOut={e => {
+                    if (!selectedTags.includes(tag.id)) {
+                      e.target.style.background = 'rgba(255,255,255,0.05)';
+                      e.target.style.borderColor = 'var(--glass-border)';
+                    }
+                  }}
+                >
+                  <span>{tag.icon}</span>
+                  {tag.label}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function CreateGuidePage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -61,7 +233,7 @@ export default function CreateGuidePage() {
   const [error, setError] = useState(null);
   const [buildData, setBuildData] = useState(null);
   const [title, setTitle] = useState('');
-  const [tags, setTags] = useState('');
+  const [selectedTags, setSelectedTags] = useState([]);
   const [overview, setOverview] = useState('');
   const [pros, setPros] = useState('');
   const [cons, setCons] = useState('');
@@ -134,7 +306,7 @@ export default function CreateGuidePage() {
       const guide = { 
         id: guideId, 
         title, 
-        tags: tags.split(',').map(t => t.trim()).filter(Boolean), 
+        tags: selectedTags, 
         overview, 
         pros: pros.split('\n').filter(Boolean), 
         cons: cons.split('\n').filter(Boolean), 
@@ -289,7 +461,7 @@ export default function CreateGuidePage() {
             <h2 style={{ color: 'var(--accent-violet)', fontWeight: 300, fontSize: '2rem', marginBottom: '2rem' }}>Write Your Guide</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <Field label="Guide Title" required><input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. CI Eviscerate Elementalist — Endgame" /></Field>
-              <Field label="Tags (comma separated)"><input value={tags} onChange={e => setTags(e.target.value)} placeholder="e.g. Elementalist, Melee, CI, Endgame" /></Field>
+              <TagSelector selectedTags={selectedTags} setSelectedTags={setSelectedTags} />
               <Field label="Overview"><textarea rows={4} value={overview} onChange={e => setOverview(e.target.value)} placeholder="Describe the build and who it's suited for..." /></Field>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                 <Field label="Pros (one per line)"><textarea rows={5} value={pros} onChange={e => setPros(e.target.value)} placeholder={"Very tanky\nHigh DPS ceiling"} /></Field>

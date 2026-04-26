@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PoETooltip from '../components/PoETooltip';
 import { getBuildGuide } from '../services/supabase';
+import { ALL_TAGS } from '../data/buildTags';
 
 const rarityColors = { 
   normal: '#FFFFFF', magic: '#8888FF', rare: '#FFFF77', unique: '#AF6025', relic: '#E9C83D',
@@ -133,10 +134,64 @@ export default function BuildGuideDetailPage() {
               {build.className} · {build.ascendancy}
             </div>
             <h1 style={{ margin: 0, fontSize: '2.5rem', fontWeight: 300, color: 'var(--text-main)', lineHeight: 1.2 }}>{title}</h1>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-              {(tags || []).map(tag => (
-                <span key={tag} style={{ padding: '0.25rem 0.75rem', background: 'rgba(0,240,255,0.08)', border: '1px solid rgba(0,240,255,0.2)', borderRadius: '50px', fontSize: '0.8rem', color: 'var(--accent-cyan)' }}>{tag}</span>
-              ))}
+            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+              {(tags || []).map((tagData, index) => {
+                // Handle both old string format and new array format
+                let tagId, tag;
+                
+                if (typeof tagData === 'string') {
+                  // Old format: tag is a string like "fire" or "chaos"
+                  tagId = tagData.trim();
+                  tag = ALL_TAGS[tagId];
+                } else if (typeof tagData === 'object' && tagData.id) {
+                  // New format: tag is an object with id, label, etc.
+                  tagId = tagData.id;
+                  tag = ALL_TAGS[tagId];
+                } else {
+                  // Fallback: try to use as tagId directly
+                  tagId = tagData;
+                  tag = ALL_TAGS[tagId];
+                }
+                
+                if (!tag) {
+                  // Fallback for unknown tags - use cyan styling
+                  return (
+                    <span 
+                      key={tagId || index} 
+                      style={{ 
+                        padding: '0.25rem 0.75rem', 
+                        background: 'rgba(0,240,255,0.08)', 
+                        border: '1px solid rgba(0,240,255,0.2)', 
+                        borderRadius: '50px', 
+                        fontSize: '0.8rem', 
+                        color: 'var(--accent-cyan)'
+                      }}
+                    >
+                      {typeof tagData === 'string' ? tagData : (tagData.label || tagData)}
+                    </span>
+                  );
+                }
+                
+                return (
+                  <span 
+                    key={tagId} 
+                    style={{ 
+                      padding: '0.25rem 0.75rem', 
+                      background: `${tag.color}15`, 
+                      border: `1px solid ${tag.color}40`, 
+                      borderRadius: '50px', 
+                      fontSize: '0.8rem', 
+                      color: tag.color,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.3rem'
+                    }}
+                  >
+                    <span>{tag.icon}</span>
+                    {tag.label}
+                  </span>
+                );
+              })}
             </div>
           </div>
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>

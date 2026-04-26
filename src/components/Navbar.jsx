@@ -1,14 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const latestBuilds = [
-  { id: 1, name: "Boneshatter Juggernaut", path: "/build-guides/boneshatter" },
-  { id: 2, name: "Lightning Arrow Deadeye", path: "/build-guides/lightning-arrow" },
-  { id: 3, name: "SRS Necromancer", path: "/build-guides/srs" }
-];
+import { getLatestBuildGuides } from '../services/supabase';
 
 export default function Navbar() {
   const [showDropdown, setShowDropdown] = useState(false);
+  const [latestBuilds, setLatestBuilds] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLatestBuilds = async () => {
+      try {
+        setLoading(true);
+        const { data, error } = await getLatestBuildGuides(5);
+        
+        if (error) {
+          console.error('Error fetching latest builds:', error);
+          // Fallback to empty array if error
+          setLatestBuilds([]);
+        } else {
+          // Transform data to match expected format
+          const transformedBuilds = data.map(build => ({
+            id: build.id,
+            name: build.name,
+            class: build.class,
+            path: `/build-guides/${build.id}`
+          }));
+          setLatestBuilds(transformedBuilds);
+        }
+      } catch (error) {
+        console.error('Error in fetchLatestBuilds:', error);
+        setLatestBuilds([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLatestBuilds();
+  }, []);
 
   return (
     <div style={{ padding: '2rem 2rem 0', display: 'flex', justifyContent: 'center' }}>
@@ -84,7 +112,8 @@ export default function Navbar() {
                   background: 'rgba(3, 5, 20, 0.8)',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
                   borderRadius: '16px',
-                  minWidth: '240px',
+                  minWidth: '280px',
+                  maxWidth: '320px',
                   backdropFilter: 'blur(24px)',
                   WebkitBackdropFilter: 'blur(24px)',
                   boxShadow: '0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
@@ -101,34 +130,91 @@ export default function Navbar() {
                     borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
                     fontWeight: 400
                   }}>
-                    Curated Patterns
+                    Latest Builds
                   </div>
-                  {latestBuilds.map(build => (
-                    <Link 
-                      key={build.id} 
-                      to={build.path}
-                      style={{
-                        textDecoration: 'none',
-                        color: 'var(--text-main)',
-                        padding: '0.85rem 1rem',
-                        fontSize: '0.9rem',
-                        transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
-                        display: 'block'
-                      }}
-                      onMouseOver={(e) => {
-                        e.target.style.background = 'rgba(0, 240, 255, 0.05)';
-                        e.target.style.paddingLeft = '1.25rem';
-                        e.target.style.color = 'var(--accent-cyan)';
-                      }}
-                      onMouseOut={(e) => {
-                        e.target.style.background = 'transparent';
-                        e.target.style.paddingLeft = '1rem';
-                        e.target.style.color = 'var(--text-main)';
-                      }}
-                    >
-                      {build.name}
-                    </Link>
-                  ))}
+                  {loading ? (
+                    <div style={{
+                      padding: '1rem',
+                      color: 'var(--text-dim)',
+                      fontSize: '0.85rem',
+                      textAlign: 'center',
+                      fontStyle: 'italic'
+                    }}>
+                      Loading...
+                    </div>
+                  ) : latestBuilds.length === 0 ? (
+                    <div style={{
+                      padding: '1rem',
+                      color: 'var(--text-dim)',
+                      fontSize: '0.85rem',
+                      textAlign: 'center'
+                    }}>
+                      No builds available
+                    </div>
+                  ) : (
+                    latestBuilds.map(build => (
+                      <Link 
+                        key={build.id} 
+                        to={build.path}
+                        style={{
+                          textDecoration: 'none',
+                          color: 'var(--text-main)',
+                          padding: '0.85rem 1rem',
+                          fontSize: '0.9rem',
+                          transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                          display: 'block',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                        onMouseOver={(e) => {
+                          e.target.style.background = 'rgba(0, 240, 255, 0.05)';
+                          e.target.style.paddingLeft = '1.25rem';
+                          e.target.style.color = 'var(--accent-cyan)';
+                        }}
+                        onMouseOut={(e) => {
+                          e.target.style.background = 'transparent';
+                          e.target.style.paddingLeft = '1rem';
+                          e.target.style.color = 'var(--text-main)';
+                        }}
+                        title={build.name}
+                      >
+                        {build.name}
+                      </Link>
+                    ))
+                  )}
+                  {!loading && latestBuilds.length > 0 && (
+                    <div style={{
+                      borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+                      padding: '0.5rem'
+                    }}>
+                      <Link 
+                        to="/build-guides"
+                        style={{
+                          textDecoration: 'none',
+                          color: 'var(--accent-cyan)',
+                          padding: '0.75rem 1rem',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                          display: 'block',
+                          textAlign: 'center',
+                          borderRadius: '8px',
+                          border: '1px solid rgba(0, 240, 255, 0.2)'
+                        }}
+                        onMouseOver={(e) => {
+                          e.target.style.background = 'rgba(0, 240, 255, 0.1)';
+                          e.target.style.borderColor = 'var(--accent-cyan)';
+                        }}
+                        onMouseOut={(e) => {
+                          e.target.style.background = 'transparent';
+                          e.target.style.borderColor = 'rgba(0, 240, 255, 0.2)';
+                        }}
+                      >
+                        View All Builds
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

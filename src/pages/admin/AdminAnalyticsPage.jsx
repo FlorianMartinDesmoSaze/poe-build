@@ -20,7 +20,7 @@ export default function AdminAnalyticsPage() {
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/admin/verify-auth', {
+      const response = await fetch('/api/admin?action=verify-auth', {
         credentials: 'include'
       });
       
@@ -36,7 +36,7 @@ export default function AdminAnalyticsPage() {
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/admin/analytics?timeRange=${timeRange}`, {
+      const response = await fetch(`/api/admin?action=analytics&timeRange=${timeRange}`, {
         credentials: 'include'
       });
       

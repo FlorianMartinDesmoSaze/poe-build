@@ -19,7 +19,7 @@ export default function AdminDashboardPage() {
 
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/admin/verify-auth', {
+      const response = await fetch('/api/admin?action=verify-auth', {
         credentials: 'include'
       });
       
@@ -37,7 +37,7 @@ export default function AdminDashboardPage() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch('/api/admin/stats', {
+      const response = await fetch('/api/admin?action=stats', {
         credentials: 'include'
       });
       
@@ -92,10 +92,13 @@ export default function AdminDashboardPage() {
         border: '1px solid rgba(255, 255, 255, 0.1)',
         backdropFilter: 'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
-        padding: '1rem 2rem',
+        padding: '2rem 2rem',
+        marginTop: '1rem',
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems: 'center'
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '1rem'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <h1 style={{
@@ -118,30 +121,63 @@ export default function AdminDashboardPage() {
           </span>
         </div>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <span style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>
-            {admin?.email}
-          </span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
           <button
-            onClick={handleLogout}
+            onClick={() => navigate('/admin/profile')}
+            className="glass-panel"
             style={{
-              background: 'rgba(255, 0, 0, 0.1)',
-              border: '1px solid rgba(255, 0, 0, 0.3)',
-              color: '#FF6B6B',
-              padding: '0.5rem 1rem',
+              padding: '0.75rem 1.5rem',
+              fontSize: '0.9rem',
+              fontWeight: 500,
+              color: 'var(--accent-violet)',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
               borderRadius: '8px',
               cursor: 'pointer',
-              fontFamily: 'var(--font-main)',
-              fontSize: '0.9rem',
-              transition: 'all 0.3s ease'
+              transition: 'all 0.3s ease',
+              position: 'relative'
             }}
             onMouseOver={(e) => {
-              e.target.style.background = 'rgba(255, 0, 0, 0.2)';
-              e.target.style.borderColor = 'rgba(255, 0, 0, 0.5)';
+              e.currentTarget.style.borderColor = 'var(--accent-violet)';
+              e.currentTarget.style.background = 'var(--accent-violet)11';
+              e.currentTarget.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)';
+              e.currentTarget.style.transform = 'translateY(-2px)';
             }}
             onMouseOut={(e) => {
-              e.target.style.background = 'rgba(255, 0, 0, 0.1)';
-              e.target.style.borderColor = 'rgba(255, 0, 0, 0.3)';
+              e.currentTarget.style.borderColor = 'var(--glass-border)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+              e.currentTarget.style.boxShadow = '';
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            Profile
+          </button>
+          <button
+            onClick={handleLogout}
+            className="glass-panel"
+            style={{
+              padding: '0.75rem 1.5rem',
+              fontSize: '0.9rem',
+              fontWeight: 500,
+              color: '#FF6B6B',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+              position: 'relative'
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.borderColor = '#FF6B6B';
+              e.currentTarget.style.background = '#FF6B6B11';
+              e.currentTarget.style.boxShadow = '0 12px 40px rgba(255,107,107,0.15)';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.borderColor = 'var(--glass-border)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+              e.currentTarget.style.boxShadow = '';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
             Logout
@@ -310,7 +346,7 @@ function AdminButton({ title, description, color, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="future-btn"
+      className="glass-panel"
       style={{
         width: '100%',
         textAlign: 'left',
@@ -318,34 +354,67 @@ function AdminButton({ title, description, color, onClick }) {
         display: 'flex',
         flexDirection: 'column',
         gap: '0.5rem',
-        borderColor: color + '44',
-        background: color + '11'
+        background: 'rgba(255, 255, 255, 0.05)',
+        border: '1px solid var(--glass-border)',
+        borderRadius: '8px',
+        cursor: 'pointer',
+        transition: 'all 0.3s ease',
+        position: 'relative'
       }}
       onMouseOver={(e) => {
-        e.target.style.borderColor = color + '88';
-        e.target.style.background = color + '22';
-        e.target.style.boxShadow = `0 10px 30px ${color}30`;
+        const element = e.currentTarget;
+        if (color.startsWith('var(')) {
+          // Handle CSS variables with direct values
+          if (color === 'var(--accent-cyan)') {
+            element.style.borderColor = '#00F0FF';
+            element.style.background = 'rgba(0, 240, 255, 0.07)';
+            element.style.boxShadow = '0 12px 40px rgba(0, 240, 255, 0.08)';
+          } else if (color === 'var(--accent-violet)') {
+            element.style.borderColor = '#8A2BE2';
+            element.style.background = 'rgba(138, 43, 226, 0.07)';
+            element.style.boxShadow = '0 12px 40px rgba(138, 43, 226, 0.08)';
+          }
+        } else {
+          // Handle hex colors
+          const r = parseInt(color.slice(1, 3), 16);
+          const g = parseInt(color.slice(3, 5), 16);
+          const b = parseInt(color.slice(5, 7), 16);
+          element.style.borderColor = color;
+          element.style.background = `rgba(${r}, ${g}, ${b}, 0.07)`;
+          element.style.boxShadow = `0 12px 40px rgba(${r}, ${g}, ${b}, 0.08)`;
+        }
+        element.style.transform = 'translateY(-2px)';
       }}
       onMouseOut={(e) => {
-        e.target.style.borderColor = color + '44';
-        e.target.style.background = color + '11';
-        e.target.style.boxShadow = '';
+        const element = e.currentTarget;
+        element.style.borderColor = 'var(--glass-border)';
+        element.style.background = 'rgba(255, 255, 255, 0.05)';
+        element.style.boxShadow = '';
+        element.style.transform = 'translateY(0)';
       }}
     >
-      <span style={{
+      <div style={{
         fontSize: '1.1rem',
         fontWeight: 600,
-        color
+        color,
+        background: 'transparent',
+        border: 'none',
+        padding: 0,
+        margin: 0
       }}>
         {title}
-      </span>
-      <span style={{
+      </div>
+      <div style={{
         fontSize: '0.85rem',
         color: 'var(--text-dim)',
-        lineHeight: 1.4
+        lineHeight: 1.4,
+        background: 'transparent',
+        border: 'none',
+        padding: 0,
+        margin: 0
       }}>
         {description}
-      </span>
+      </div>
     </button>
   );
 }

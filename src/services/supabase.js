@@ -25,7 +25,6 @@ export const saveBuildGuide = async (buildData) => {
         tips: buildData.tips,
         pros: buildData.pros,
         cons: buildData.cons,
-        updated_at: new Date().toISOString(),
       }, { onConflict: 'id' });
 
     if (error) throw error;
@@ -71,10 +70,7 @@ export const updateBuildGuide = async (id, updates) => {
   try {
     const { data, error } = await supabase
       .from('build_guides')
-      .update({
-        ...updates,
-        updated_at: new Date().toISOString()
-      })
+      .update(updates)
       .eq('id', id);
 
     if (error) throw error;
@@ -82,5 +78,40 @@ export const updateBuildGuide = async (id, updates) => {
   } catch (error) {
     console.error('Error updating build guide:', error);
     return { data: null, error };
+  }
+};
+
+export const getLatestBuildGuides = async (limit = 5) => {
+  try {
+    // First try to get approved builds, if none exist, get all builds
+    let { data, error } = await supabase
+      .from('build_guides')
+      .select('id, name, class, created_at, status')
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) throw error;
+
+    // If no approved builds, get all builds regardless of status
+    if (!data || data.length === 0) {
+      console.log('No approved builds found, fetching all builds...');
+      const result = await supabase
+        .from('build_guides')
+        .select('id, name, class, created_at, status')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      
+      data = result.data;
+      error = result.error;
+      
+      if (error) throw error;
+      console.log('Found builds:', data);
+    }
+
+    return { data, error: null };
+  } catch (error) {
+    console.error('Error fetching latest build guides:', error);
+    return { data: [], error };
   }
 };
