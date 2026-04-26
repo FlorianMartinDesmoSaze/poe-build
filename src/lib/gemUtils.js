@@ -13,19 +13,13 @@ const intPattern = /\b(?:spell|aura|brand|curse|totem|golem|minion|nova|orb|ball
 const supportGemIdPattern = /SupportGem|Support/i;
 
 export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
-  const normalizedName = nameSpec.toString();
-  const normalizedSkillId = skillId.toString();
-  const normalizedGemId = gemId.toString();
+  const normalizedName = nameSpec.toString().toLowerCase();
+  const normalizedSkillId = skillId.toString().toLowerCase();
+  const normalizedGemId = gemId.toString().toLowerCase();
 
-  // Debug logging for Frostblink
-  if (normalizedName.toLowerCase().includes('frostblink')) {
-    console.log('Debug Frostblink:', {
-      normalizedName,
-      strMatch: strPattern.test(normalizedName),
-      dexMatch: dexPattern.test(normalizedName),
-      intMatch: intPattern.test(normalizedName),
-      supportMatch: supportPattern.test(normalizedName)
-    });
+  // Direct string matching for problematic gems
+  if (normalizedName.includes('frostblink') || normalizedSkillId.includes('frostblink') || normalizedGemId.includes('frostblink')) {
+    return 'int';
   }
 
   if (strPattern.test(normalizedName) || strPattern.test(normalizedSkillId) || strPattern.test(normalizedGemId)) {
