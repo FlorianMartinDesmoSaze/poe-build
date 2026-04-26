@@ -50,6 +50,18 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
 }
 
 export function getGemColor(gem) {
+  // Debug logging for all gems
+  if (gem?.name?.toLowerCase().includes('frostblink')) {
+    console.log('Frostblink gem object:', gem);
+    console.log('Gem properties:', {
+      name: gem?.name,
+      nameSpec: gem?.nameSpec,
+      skillId: gem?.skillId,
+      gemId: gem?.gemId,
+      attr: gem?.attr
+    });
+  }
+
   const effectiveAttr = gem?.attr && !['white', 'support'].includes(gem.attr)
     ? gem.attr
     : inferGemAttr({
@@ -58,5 +70,15 @@ export function getGemColor(gem) {
         gemId: gem?.gemId || ''
       });
 
-  return gemColors[effectiveAttr] || 'var(--accent-cyan)';
+  const color = gemColors[effectiveAttr] || 'var(--accent-cyan)';
+  
+  // Debug logging for Frostblink
+  if (gem?.name?.toLowerCase().includes('frostblink')) {
+    console.log('Frostblink color determination:', {
+      effectiveAttr,
+      finalColor: color
+    });
+  }
+
+  return color;
 }
