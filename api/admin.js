@@ -1,51 +1,49 @@
 import { createClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { formatCookie, getClientIp, getCookieToken, getEnv } from '../src/lib/apiUtils.js';
 
 const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
+  getEnv('SUPABASE_URL'),
+  getEnv('SUPABASE_SERVICE_KEY')
 );
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
+const JWT_SECRET = getEnv('JWT_SECRET');
 
 // Authentication middleware
-function withAuth(req, res, callback) {
-  const token = req.cookies.admin_token;
-  
+async function withAuth(req, res, callback) {
+  const token = getCookieToken(req);
+
   if (!token) {
     return res.status(401).json({ error: 'Authentication required' });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    
-    supabase
+    decoded = jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    res.setHeader('Set-Cookie', formatCookie('admin_token', '', { maxAge: 0 }));
+    return res.status(401).json({ error: 'Invalid or expired session' });
+  }
+
+  try {
+    const { data, error } = await supabase
       .from('admin_users')
       .select('*')
       .eq('id', decoded.id)
       .eq('is_active', true)
-      .single()
-      .then(({ data, error }) => {
-        if (error || !data) {
-          res.setHeader('Set-Cookie', [
-            'admin_token=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'
-          ]);
-          return res.status(401).json({ error: 'Invalid or expired session' });
-        }
-        
-        req.admin = { id: data.id, email: data.email, role: data.role };
-        callback();
-      })
-      .catch(err => {
-        console.error('Auth error:', err);
-        res.status(500).json({ error: 'Internal server error' });
-      });
-  } catch (error) {
-    res.setHeader('Set-Cookie', [
-      'admin_token=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'
-    ]);
-    res.status(401).json({ error: 'Invalid or expired session' });
+      .single();
+
+    if (error || !data) {
+      res.setHeader('Set-Cookie', formatCookie('admin_token', '', { maxAge: 0 }));
+      return res.status(401).json({ error: 'Invalid or expired session' });
+    }
+
+    req.admin = { id: data.id, email: data.email, role: data.role };
+    await Promise.resolve(callback());
+  } catch (err) {
+    console.error('Auth error:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 }
 
@@ -135,13 +133,11 @@ async function handleLogin(req, res) {
         admin_id: adminUser.id,
         action: 'login',
         resource_type: 'auth',
-        ip_address: req.headers['x-forwarded-for'] || req.connection.remoteAddress,
+        ip_address: getClientIp(req),
         new_values: { success: true }
       });
 
-    res.setHeader('Set-Cookie', [
-      `admin_token=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${60 * 60 * 24}`
-    ]);
+    res.setHeader('Set-Cookie', formatCookie('admin_token', token, { maxAge: 60 * 60 * 24 }));
 
     res.status(200).json({
       success: true,
@@ -164,7 +160,7 @@ async function handleLogout(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const token = req.cookies.admin_token;
+  const token = getCookieToken(req);
   
   if (token) {
     try {
@@ -176,7 +172,7 @@ async function handleLogout(req, res) {
           admin_id: decoded.id,
           action: 'logout',
           resource_type: 'auth',
-          ip_address: req.headers['x-forwarded-for'] || req.connection.remoteAddress,
+          ip_address: getClientIp(req),
           new_values: { success: true }
         });
     } catch (error) {
@@ -184,9 +180,7 @@ async function handleLogout(req, res) {
     }
   }
 
-  res.setHeader('Set-Cookie', [
-    'admin_token=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'
-  ]);
+  res.setHeader('Set-Cookie', formatCookie('admin_token', '', { maxAge: 0 }));
 
   res.status(200).json({ success: true, message: 'Logged out successfully' });
 }

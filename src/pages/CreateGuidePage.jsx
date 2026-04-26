@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { parsePobLink } from '../services/pobParser';
 import { saveBuildGuide, getBuildGuide } from '../services/supabase';
 import { BUILD_TAGS, TAG_OPTIONS } from '../data/buildTags';
+import { getGemColor } from '../lib/gemUtils.js';
 
 const rarityColor = { normal: 'var(--text-main)', magic: '#88AAFF', rare: '#FFD700', unique: '#AF6025' };
 
@@ -32,23 +33,6 @@ function StepIndicator({ step }) {
       ))}
     </div>
   );
-}
-
-const gemColors = {
-  str: '#FF6B6B',
-  dex: '#6BFF6B',
-  int: '#6B9FFF',
-  white: '#FFFFFF',
-  support: '#9B88FF'
-};
-
-function getGemColor(gem) {
-  if (gem.attr === 'str') return gemColors.str;
-  if (gem.attr === 'dex') return gemColors.dex;
-  if (gem.attr === 'int') return gemColors.int;
-  if (gem.attr === 'white') return gemColors.white;
-  if (gem.attr === 'support') return gemColors.support;
-  return 'var(--accent-cyan)';
 }
 
 function TagSelector({ selectedTags, setSelectedTags }) {

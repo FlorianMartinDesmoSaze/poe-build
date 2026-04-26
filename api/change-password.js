@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { getCookieToken, getEnv } from '../src/lib/apiUtils.js';
 
 const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
+  getEnv('SUPABASE_URL'),
+  getEnv('SUPABASE_SERVICE_KEY')
 );
 
 export default async function handler(req, res) {
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
     }
 
     // Get token from cookies
-    const token = req.cookies.admin_token;
+    const token = getCookieToken(req);
     console.log('Token found:', !!token);
     
     if (!token) {
@@ -34,7 +35,7 @@ export default async function handler(req, res) {
     }
 
     // Verify JWT
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, getEnv('JWT_SECRET'));
     console.log('JWT decoded:', decoded);
 
     // Get current admin user with password

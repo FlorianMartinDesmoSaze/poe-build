@@ -1,45 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, deleteBuildGuide } from '../services/supabase';
-import { ALL_TAGS } from '../data/buildTags';
-
-// Color mapping for character ascendancies and classes
-const CHARACTER_COLORS = {
-  // Ascendancy classes
-  'Ascendant': '#FFD700',
-  'Chieftain': '#FF6B35',
-  'Gladiator': '#FF6B35',
-  'Guardian': '#FF6B35',
-  'Hierophant': '#FF6B35',
-  'Inquisitor': '#FF6B35',
-  'Necromancer': '#FF6B35',
-  'Occultist': '#FF6B35',
-  'Pathfinder': '#FF6B35',
-  'Saboteur': '#FF6B35',
-  'Slayer': '#FF6B35',
-  'Trickster': '#FF6B35',
-  
-  // Base classes
-  'Marauder': '#CC44CC',
-  'Ranger': '#6BB5FF',
-  'Witch': '#FF6B6B',
-  'Duelist': '#FFD700',
-  'Templar': '#00F0FF',
-  'Shadow': '#FFD700',
-  'Scion': '#FFD700'
-};
-
-function getCharacterColor(ascendancy, className) {
-  // First try ascendancy, then fall back to class
-  if (ascendancy && CHARACTER_COLORS[ascendancy]) {
-    return CHARACTER_COLORS[ascendancy];
-  }
-  if (className && CHARACTER_COLORS[className]) {
-    return CHARACTER_COLORS[className];
-  }
-  // Default color for leveling guides or unknown
-  return 'var(--accent-violet)';
-}
 
 export default function BuildGuidesPage() {
   const [guides, setGuides] = useState([]);
@@ -145,20 +106,14 @@ export default function BuildGuidesPage() {
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-            {guides.map(guide => {
-              const characterColor = getCharacterColor(guide.buildData?.build?.ascendancy, guide.buildData?.build?.className);
-              return (
+            {guides.map(guide => (
               <Link key={guide.id} to={`/build-guides/${guide.id}`} style={{ textDecoration: 'none' }}>
                 <div className="glass-panel" style={{ height: '100%', cursor: 'pointer', transition: 'all 0.3s ease' }}
-                  onMouseOver={e => { 
-                    e.currentTarget.style.transform = 'translateY(-4px)'; 
-                    e.currentTarget.style.boxShadow = `0 12px 40px ${characterColor}40`; 
-                    e.currentTarget.style.borderColor = `${characterColor}80`; 
-                  }}
+                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)'; e.currentTarget.style.borderColor = 'rgba(138,43,226,0.3)'; }}
                   onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = ''; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
                 >
                   {/* Top accent line */}
-                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, transparent, ${characterColor}, transparent)`, opacity: 0.5 }} />
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: 'linear-gradient(90deg, transparent, var(--accent-violet), transparent)', opacity: 0.5 }} />
 
                   <button 
                     onClick={(e) => handleDelete(e, guide.id)}
@@ -189,63 +144,9 @@ export default function BuildGuidesPage() {
 
                   {guide.tags.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                      {guide.tags.slice(0, 4).map((tagData, index) => {
-                        // Handle both old string format and new array format
-                        let tagId, tag;
-                        
-                        if (typeof tagData === 'string') {
-                          // Old format: tag is a string like "fire" or "chaos"
-                          tagId = tagData.trim();
-                          tag = ALL_TAGS[tagId];
-                        } else if (typeof tagData === 'object' && tagData.id) {
-                          // New format: tag is an object with id, label, etc.
-                          tagId = tagData.id;
-                          tag = ALL_TAGS[tagId];
-                        } else {
-                          // Fallback: try to use as tagId directly
-                          tagId = tagData;
-                          tag = ALL_TAGS[tagId];
-                        }
-                        
-                        if (!tag) {
-                          // Fallback for unknown tags - use cyan styling
-                          return (
-                            <span 
-                              key={tagId || index} 
-                              style={{ 
-                                padding: '0.2rem 0.6rem', 
-                                background: 'rgba(0,240,255,0.06)', 
-                                border: '1px solid rgba(0,240,255,0.15)', 
-                                borderRadius: '50px', 
-                                fontSize: '0.72rem', 
-                                color: 'var(--accent-cyan)'
-                              }}
-                            >
-                              {typeof tagData === 'string' ? tagData : (tagData.label || tagData)}
-                            </span>
-                          );
-                        }
-                        
-                        return (
-                          <span 
-                            key={tagId} 
-                            style={{ 
-                              padding: '0.2rem 0.6rem', 
-                              background: `${tag.color}15`, 
-                              border: `1px solid ${tag.color}40`, 
-                              borderRadius: '50px', 
-                              fontSize: '0.72rem', 
-                              color: tag.color,
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '0.2rem'
-                            }}
-                          >
-                            <span>{tag.icon}</span>
-                            {tag.label}
-                          </span>
-                        );
-                      })}
+                      {guide.tags.slice(0, 4).map(tag => (
+                        <span key={tag} style={{ padding: '0.2rem 0.6rem', background: 'rgba(0,240,255,0.06)', border: '1px solid rgba(0,240,255,0.15)', borderRadius: '50px', fontSize: '0.72rem', color: 'var(--accent-cyan)' }}>{tag}</span>
+                      ))}
                     </div>
                   )}
 
@@ -262,15 +163,13 @@ export default function BuildGuidesPage() {
                   </div>
                 </div>
               </Link>
-              );
-            })}
+            ))}
           </div>
         )}
       </div>
     </main>
   );
 }
-
 
 function Stat({ label, value, color }) {
   return (

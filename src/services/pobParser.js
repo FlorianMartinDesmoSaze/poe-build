@@ -1,4 +1,5 @@
 import { unzlibSync } from 'fflate';
+import { inferGemAttr } from '../lib/gemUtils.js';
 
 /**
  * Fetches and decodes a pobb.in link into structured build data.
@@ -119,20 +120,18 @@ function extractBuildData(xml, buildId) {
     skillEl.querySelectorAll('Gem').forEach(gemEl => {
       const nameSpec = gemEl.getAttribute('nameSpec');
       const skillId = gemEl.getAttribute('skillId') || '';
+      const gemId = gemEl.getAttribute('gemId') || '';
       if (!nameSpec) return;
-      
-      // Definitive attribute detection
-      let attr = 'white';
-      if (nameSpec.match(/Empower|Determination|Molten|Eviscerate|Volatility|Burning|Brutality|Fire|Melee|Totem|Warcry|Strength|Physical|Blood|Armor|Armour|Shield|Mace|Axe|Strike|Slam|Stance|Guard|Rage|Bleed|Fortify|Shield Charge|Enduring/i)) attr = 'str';
-      else if (nameSpec.match(/Enhance|Deadly|Ice|Cold|Bow|Trap|Mine|Arrow|Dexterity|Evasion|Swift|Haste|Projectile|Attack|Poison|Crit|Frenzy|Onslaught|Snipe|Barrage|Grace|Hatred|Plague|Venom|Blade|Whirling|Dash|Blink|Smoke/i)) attr = 'dex';
-      else if (nameSpec.match(/Enlighten|Flammability|Automation|Unbound|Ailments|Lightning|Spell|Minion|Aura|Curse|Intelligence|Arcane|Mana|Energy|Wand|Staff|Brand|Golem|Nova|Shock|Blight|Enfeeble|Clarity|Disc|Precision|Herald|Wrath|Zealotry|Malevolence|Discipline/i)) attr = 'int';
-      else if (skillId.includes('Support')) attr = 'support';
+
+      const attr = inferGemAttr({ nameSpec, skillId, gemId });
+      const isSupport = attr === 'support' || skillId.includes('Support') || gemId.includes('Support');
 
       gems.push({
         name: nameSpec,
+        gemId,
         level: parseInt(gemEl.getAttribute('level') || '1'),
         quality: parseInt(gemEl.getAttribute('quality') || '0'),
-        isSupport: skillId.startsWith('Support'),
+        isSupport,
         enabled: gemEl.getAttribute('enabled') === 'true',
         attr
       });

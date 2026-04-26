@@ -1,21 +1,14 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import PoETooltip from '../components/PoETooltip';
 import { getBuildGuide } from '../services/supabase';
 import { ALL_TAGS } from '../data/buildTags';
+import { getGemColor } from '../lib/gemUtils.js';
 
 const rarityColors = { 
   normal: '#FFFFFF', magic: '#8888FF', rare: '#FFFF77', unique: '#AF6025', relic: '#E9C83D',
   faded: 'rgba(255,255,255,0.4)',
   gem: '#1AA29B', fire: '#FF6B35', cold: '#6BB5FF', lightning: '#FFD700'
-};
-
-const gemColors = {
-  str: '#FF6B6B',
-  dex: '#6BFF6B',
-  int: '#6B9FFF',
-  white: '#FFFFFF',
-  support: '#9B88FF'
 };
 
 function normalizeName(str) {
@@ -26,27 +19,56 @@ function normalizeName(str) {
   return str;
 }
 
-function getItemIconUrl(item, useBase = false) {
-  if (!item) return null;
-  const isUniqueLike = item.rarity === 'unique' || item.rarity === 'relic';
-  let name = (isUniqueLike && !useBase) ? item.name : item.base;
-  name = normalizeName(name);
+const iconAliasMap = {
+  'Twilight Regalia': 'Vaal Regalia',
+  'Cabalist Regalia': 'Vaal Regalia',
+  'Destroyer Regalia': 'Vaal Regalia',
+  "Lich's Circlet": 'Hubris Circlet',
+};
+
+function formatIconName(rawName) {
+  if (!rawName) return '';
+  let name = normalizeName(rawName);
   name = name.replace(/^(Foulborn|Shiny|Relic|Valdo's|Ancient|Timeless|Transfigured|Anomalous|Divergent|Phantasmal)\s+/i, '');
   name = name.replace(/\s*\(.*\)/g, '').trim();
-  if (name === 'Unknown' || !name) return null;
-  const encodedName = encodeURIComponent(name.replace(/ /g, '_')).replace(/%27/g, "'").replace(/%2C/g, ",");
-  return `https://www.poewiki.net/wiki/Special:FilePath/${encodedName}_inventory_icon.png?width=120`;
+  return name;
 }
 
-function getGemColor(gem) {
-  if (gem.attr === 'str') return gemColors.str;
-  if (gem.attr === 'dex') return gemColors.dex;
-  if (gem.attr === 'int') return gemColors.int;
-  if (gem.attr === 'white') return gemColors.white;
-  if (gem.attr === 'support') return gemColors.support; 
-  return 'var(--accent-cyan)';
+function buildIconUrl(name, width = 120) {
+  if (!name) return null;
+  const fileName = `${name.replace(/\s+/g, '_')}_inventory_icon.png`;
+  const encoded = encodeURIComponent(fileName);
+  return `https://poewiki.net/wiki/Special:FilePath/${encoded}${width ? `?width=${width}` : ''}`;
 }
 
+function getItemIconUrls(item) {
+  if (!item) return [];
+  const isUniqueLike = item.rarity === 'unique' || item.rarity === 'relic';
+  const primaryName = formatIconName((isUniqueLike ? item.name : item.base) || item.base || item.name);
+  const baseName = formatIconName(item.base || item.name);
+  const candidates = new Set();
+
+  if (primaryName) candidates.add(primaryName);
+  if (baseName) candidates.add(baseName);
+
+  if (iconAliasMap[primaryName]) {
+    candidates.add(iconAliasMap[primaryName]);
+  }
+  if (iconAliasMap[baseName]) {
+    candidates.add(iconAliasMap[baseName]);
+  }
+
+  if (primaryName.includes("'") || primaryName.includes('’')) {
+    candidates.add(primaryName.replace(/['’]/g, '’'));
+    candidates.add(primaryName.replace(/['’]/g, ''));
+  }
+  if (baseName.includes("'") || baseName.includes('’')) {
+    candidates.add(baseName.replace(/['’]/g, '’'));
+    candidates.add(baseName.replace(/['’]/g, ''));
+  }
+
+  return [...candidates].flatMap(name => [buildIconUrl(name, 120), buildIconUrl(name, null)]).filter(Boolean);
+}
 
 export default function BuildGuideDetailPage() {
   const { id } = useParams();
@@ -406,24 +428,24 @@ export default function BuildGuideDetailPage() {
 
   function ItemSlot({ item, slotName, onHover, onLeave, gridArea, width = '100%', height = '100%' }) {
     const color = item ? rarityColors[item.rarity] : 'rgba(255,255,255,0.05)';
-    const [iconUrl, setIconUrl] = useState(getItemIconUrl(item));
+    const iconCandidates = getItemIconUrls(item);
+    const [iconIndex, setIconIndex] = useState(0);
     const [hasError, setHasError] = useState(false);
+
+    const iconUrl = iconCandidates[iconIndex] || null;
 
     // Update icon when item changes
     useEffect(() => {
-      setIconUrl(getItemIconUrl(item));
+      setIconIndex(0);
       setHasError(false);
     }, [item]);
 
     const handleIconError = () => {
-      if (!hasError && item?.rarity === 'unique') {
-        // Fallback to base item icon if unique icon fails (e.g. Foulborn/Shiny versions)
-        setIconUrl(getItemIconUrl(item, true));
-        setHasError(true);
-      } else {
-        setHasError(true);
-        setIconUrl(null);
+      if (iconIndex < iconCandidates.length - 1) {
+        setIconIndex(iconIndex + 1);
+        return;
       }
+      setHasError(true);
     };
 
     return (
