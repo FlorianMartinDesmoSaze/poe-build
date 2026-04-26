@@ -17,6 +17,17 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
   const normalizedSkillId = skillId.toString();
   const normalizedGemId = gemId.toString();
 
+  // Debug logging for Frostblink
+  if (normalizedName.toLowerCase().includes('frostblink')) {
+    console.log('Debug Frostblink:', {
+      normalizedName,
+      strMatch: strPattern.test(normalizedName),
+      dexMatch: dexPattern.test(normalizedName),
+      intMatch: intPattern.test(normalizedName),
+      supportMatch: supportPattern.test(normalizedName)
+    });
+  }
+
   if (strPattern.test(normalizedName) || strPattern.test(normalizedSkillId) || strPattern.test(normalizedGemId)) {
     return 'str';
   }
