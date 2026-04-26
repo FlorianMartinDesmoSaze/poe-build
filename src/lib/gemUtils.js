@@ -50,18 +50,14 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
 }
 
 export function getGemColor(gem) {
-  // Force Frostblink to be intelligence regardless of other attributes
-  if (gem?.name?.toLowerCase().includes('frostblink')) {
-    console.log('Forcing Frostblink to intelligence color');
-    return gemColors.int;
+  // Prioritize attribute requirements over gem name patterns
+  if (gem?.attr && !['white', 'support'].includes(gem.attr)) {
+    // Use the gem's attribute requirement if available
+    console.log(`Using gem attribute: ${gem.attr} -> ${gemColors[gem.attr]}`);
+    return gemColors[gem.attr];
   }
 
-  // Force Flame Golem to be fire (red) instead of intelligence (blue)
-  if (gem?.name?.toLowerCase().includes('flame golem')) {
-    console.log('Forcing Flame Golem to fire color');
-    return gemColors.fire; // Use standard fire gem color
-  }
-
+  // Fallback to name-based patterns only if no attribute is set
   const effectiveAttr = gem?.attr && !['white', 'support'].includes(gem.attr)
     ? gem.attr
     : inferGemAttr({
@@ -70,5 +66,15 @@ export function getGemColor(gem) {
         gemId: gem?.gemId || ''
       });
 
-  return gemColors[effectiveAttr] || 'var(--accent-cyan)';
+  const color = gemColors[effectiveAttr] || 'var(--accent-cyan)';
+  
+  // Debug logging for special cases
+  if (gem?.name?.toLowerCase().includes('frostblink')) {
+    console.log('Frostblink fallback: using pattern-based color ->', color);
+  }
+  if (gem?.name?.toLowerCase().includes('flame golem')) {
+    console.log('Flame Golem fallback: using pattern-based color ->', color);
+  }
+
+  return color;
 }
