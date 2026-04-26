@@ -59,7 +59,7 @@ export function getGemColor(gem) {
   // Force Flame Golem to be fire (red) instead of intelligence (blue)
   if (gem?.name?.toLowerCase().includes('flame golem')) {
     console.log('Forcing Flame Golem to fire color');
-    return '#FF6B35'; // Fire color from rarityColors
+    return gemColors.fire; // Use standard fire gem color
   }
 
   const effectiveAttr = gem?.attr && !['white', 'support'].includes(gem.attr)
