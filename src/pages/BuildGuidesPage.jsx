@@ -1,6 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, deleteBuildGuide } from '../services/supabase';
+import { ALL_TAGS } from '../data/buildTags';
+
+const classColors = {
+  Witch: '#6B9FFF',        // Int (Blue)
+  Marauder: '#FF6B6B',     // Str (Red)
+  Ranger: '#6BFF6B',       // Dex (Green)
+  Duelist: '#E9C83D',      // Str/Dex (Gold/Yellow)
+  Templar: '#9B88FF',      // Str/Int (Purple)
+  Shadow: '#00F0FF',       // Dex/Int (Cyan)
+  Scion: '#FFFFFF'         // Str/Dex/Int (White)
+};
 
 export default function BuildGuidesPage() {
   const [guides, setGuides] = useState([]);
@@ -29,7 +40,7 @@ export default function BuildGuidesPage() {
           id: d.id,
           title: d.name,
           overview: d.overview,
-          tags: [], 
+          tags: d.tags || [], 
           buildData: {
             build: { ascendancy: d.class, className: d.class, level: d.level },
             stats: d.stats
@@ -106,14 +117,18 @@ export default function BuildGuidesPage() {
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-            {guides.map(guide => (
+            {guides.map(guide => {
+              const className = guide.buildData?.build?.className || '';
+              const cardColor = classColors[className] || 'var(--accent-violet)';
+              
+              return (
               <Link key={guide.id} to={`/build-guides/${guide.id}`} style={{ textDecoration: 'none' }}>
-                <div className="glass-panel" style={{ height: '100%', cursor: 'pointer', transition: 'all 0.3s ease' }}
-                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(138,43,226,0.15)'; e.currentTarget.style.borderColor = 'rgba(138,43,226,0.3)'; }}
+                <div className="glass-panel" style={{ height: '100%', cursor: 'pointer', transition: 'all 0.3s ease', display: 'flex', flexDirection: 'column' }}
+                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = `0 12px 40px ${cardColor}25`; e.currentTarget.style.borderColor = `${cardColor}60`; }}
                   onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = ''; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
                 >
                   {/* Top accent line */}
-                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: 'linear-gradient(90deg, transparent, var(--accent-violet), transparent)', opacity: 0.5 }} />
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, transparent, ${cardColor}, transparent)`, opacity: 0.7 }} />
 
                   <button 
                     onClick={(e) => handleDelete(e, guide.id)}
@@ -138,15 +153,50 @@ export default function BuildGuidesPage() {
                   </button>
 
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>
-                    {guide.buildData?.build?.ascendancy} · {guide.buildData?.build?.className}
+                    {guide.buildData?.build?.ascendancy} · {className}
                   </div>
                   <h3 style={{ margin: '0 0 1rem', fontSize: '1.1rem', color: 'var(--text-main)', lineHeight: 1.3 }}>{guide.title}</h3>
 
-                  {guide.tags.length > 0 && (
+                  {guide.tags && guide.tags.length > 0 && (
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                      {guide.tags.slice(0, 4).map(tag => (
-                        <span key={tag} style={{ padding: '0.2rem 0.6rem', background: 'rgba(0,240,255,0.06)', border: '1px solid rgba(0,240,255,0.15)', borderRadius: '50px', fontSize: '0.72rem', color: 'var(--accent-cyan)' }}>{tag}</span>
-                      ))}
+                      {guide.tags.slice(0, 6).map((tagData, index) => {
+                        let tagId, tag;
+                        if (typeof tagData === 'string') {
+                          tagId = tagData.trim();
+                          tag = ALL_TAGS[tagId];
+                        } else if (typeof tagData === 'object' && tagData.id) {
+                          tagId = tagData.id;
+                          tag = ALL_TAGS[tagId];
+                        } else {
+                          tagId = tagData;
+                          tag = ALL_TAGS[tagId];
+                        }
+                        
+                        if (!tag) {
+                          return (
+                            <span key={tagId || index} style={{ padding: '0.2rem 0.6rem', background: 'rgba(0,240,255,0.06)', border: '1px solid rgba(0,240,255,0.15)', borderRadius: '50px', fontSize: '0.72rem', color: 'var(--accent-cyan)' }}>
+                              {typeof tagData === 'string' ? tagData : (tagData.label || tagData)}
+                            </span>
+                          );
+                        }
+                        
+                        return (
+                          <span key={tagId} style={{ 
+                            padding: '0.2rem 0.6rem', 
+                            background: `${tag.color}15`, 
+                            border: `1px solid ${tag.color}40`, 
+                            borderRadius: '50px', 
+                            fontSize: '0.72rem', 
+                            color: tag.color,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.3rem'
+                          }}>
+                            <span>{tag.icon}</span>
+                            {tag.label}
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
 
@@ -163,7 +213,7 @@ export default function BuildGuidesPage() {
                   </div>
                 </div>
               </Link>
-            ))}
+            )})}
           </div>
         )}
       </div>
