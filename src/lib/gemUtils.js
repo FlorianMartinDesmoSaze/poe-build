@@ -34,17 +34,13 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
 
 export function getGemColor(gem) {
   // Always dynamically evaluate the attribute based on the latest RePoE data.
-  // We ignore gem.attr from the database because it might contain legacy incorrect values
-  // (like 'int' for Flame Golem), unless it's explicitly 'white'.
-  const effectiveAttr = gem?.attr === 'white' 
-    ? 'white'
-    : inferGemAttr({
-        nameSpec: gem?.name || gem?.nameSpec || '',
-        skillId: gem?.skillId || '',
-        gemId: gem?.gemId || ''
-      });
+  // We completely ignore gem.attr from the database because it contains legacy incorrect values
+  // (like 'white' or 'int' for Flame Golem).
+  const effectiveAttr = inferGemAttr({
+    nameSpec: gem?.name || gem?.nameSpec || '',
+    skillId: gem?.skillId || '',
+    gemId: gem?.gemId || ''
+  });
 
-  const color = gemColors[effectiveAttr] || 'var(--accent-cyan)';
-  
-  return color;
+  return gemColors[effectiveAttr] || 'var(--accent-cyan)';
 }
