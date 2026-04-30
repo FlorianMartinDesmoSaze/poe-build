@@ -15,11 +15,18 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
   if (gemAttributes[normalizedName]) {
     return gemAttributes[normalizedName];
   }
+  // Try appending ' support' if PoB omitted it
+  if (gemAttributes[`${normalizedName} support`]) {
+    return gemAttributes[`${normalizedName} support`];
+  }
   
   // 2. Stripped lookup (in case of Vaal or Awakened prefixes not strictly matching)
   const strippedName = normalizedName.replace(/^(vaal |awakened |superior |anomalous |divergent |phantasmal )+/i, '').trim();
   if (gemAttributes[strippedName]) {
     return gemAttributes[strippedName];
+  }
+  if (gemAttributes[`${strippedName} support`]) {
+    return gemAttributes[`${strippedName} support`];
   }
 
   // 3. Fallback check for support gems
@@ -34,16 +41,11 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
 }
 
 export function getGemColor(gem) {
-  // Prioritize attribute requirements over gem name patterns
-  if (gem?.attr && !['white', 'support'].includes(gem.attr)) {
-    // Use the gem's attribute requirement if available
-    console.log(`Using gem attribute: ${gem.attr} -> ${gemColors[gem.attr]}`);
-    return gemColors[gem.attr];
-  }
-
-  // Fallback to name-based patterns only if no attribute is set
-  const effectiveAttr = gem?.attr && !['white', 'support'].includes(gem.attr)
-    ? gem.attr
+  // Always dynamically evaluate the attribute based on the latest RePoE data.
+  // We ignore gem.attr from the database because it might contain legacy incorrect values
+  // (like 'int' for Flame Golem), unless it's explicitly 'white'.
+  const effectiveAttr = gem?.attr === 'white' 
+    ? 'white'
     : inferGemAttr({
         nameSpec: gem?.name || gem?.nameSpec || '',
         skillId: gem?.skillId || '',
