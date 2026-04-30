@@ -4,8 +4,7 @@ export const gemColors = {
   str: '#FF6B6B',
   dex: '#6BFF6B',
   int: '#6B9FFF',
-  white: '#FFFFFF',
-  support: '#9B88FF'
+  white: '#FFFFFF'
 };
 
 export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
@@ -27,13 +26,6 @@ export function inferGemAttr({ nameSpec = '', skillId = '', gemId = '' } = {}) {
   }
   if (gemAttributes[`${strippedName} support`]) {
     return gemAttributes[`${strippedName} support`];
-  }
-
-  // 3. Fallback check for support gems
-  const normalizedSkillId = skillId.toString().toLowerCase();
-  const normalizedGemId = gemId.toString().toLowerCase();
-  if (normalizedName.includes('support') || normalizedSkillId.includes('support') || normalizedGemId.includes('support')) {
-    return 'support';
   }
 
   // Default fallback

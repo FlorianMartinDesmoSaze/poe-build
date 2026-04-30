@@ -25,10 +25,7 @@ async function run() {
     const tags = gemData.tags || [];
     const lowerName = name.toLowerCase();
     
-    // Check support first
-    if (tags.includes('support') || lowerName.includes('support')) {
-      attr = 'support';
-    } else if (tags.includes('intelligence')) {
+    if (tags.includes('intelligence')) {
       attr = 'int';
     } else if (tags.includes('strength')) {
       attr = 'str';
