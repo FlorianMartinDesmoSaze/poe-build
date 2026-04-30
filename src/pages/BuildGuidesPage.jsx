@@ -13,6 +13,16 @@ const classColors = {
   Scion: '#FFFFFF'         // Str/Dex/Int (White)
 };
 
+const ascendancyToClass = {
+  Juggernaut: 'Marauder', Berserker: 'Marauder', Chieftain: 'Marauder', Marauder: 'Marauder',
+  Deadeye: 'Ranger', Raider: 'Ranger', Pathfinder: 'Ranger', Ranger: 'Ranger',
+  Necromancer: 'Witch', Occultist: 'Witch', Elementalist: 'Witch', Witch: 'Witch',
+  Slayer: 'Duelist', Gladiator: 'Duelist', Champion: 'Duelist', Duelist: 'Duelist',
+  Inquisitor: 'Templar', Guardian: 'Templar', Hierophant: 'Templar', Templar: 'Templar',
+  Assassin: 'Shadow', Trickster: 'Shadow', Saboteur: 'Shadow', Shadow: 'Shadow',
+  Ascendant: 'Scion', Scion: 'Scion'
+};
+
 export default function BuildGuidesPage() {
   const [guides, setGuides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -118,7 +128,11 @@ export default function BuildGuidesPage() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
             {guides.map(guide => {
-              const className = guide.buildData?.build?.className || '';
+              const rawClassName = guide.buildData?.build?.className || '';
+              const rawAscendancy = guide.buildData?.build?.ascendancy || '';
+              
+              // Infer base class if it's missing or if it's identical to ascendancy (due to fake data)
+              const className = ascendancyToClass[rawAscendancy] || ascendancyToClass[rawClassName] || rawClassName;
               const cardColor = classColors[className] || 'var(--accent-violet)';
               
               return (
@@ -153,7 +167,7 @@ export default function BuildGuidesPage() {
                   </button>
 
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>
-                    {guide.buildData?.build?.ascendancy} · {className}
+                    {rawAscendancy} · {className}
                   </div>
                   <h3 style={{ margin: '0 0 1rem', fontSize: '1.1rem', color: 'var(--text-main)', lineHeight: 1.3 }}>{guide.title}</h3>
 
